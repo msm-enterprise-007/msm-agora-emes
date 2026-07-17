@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Relevé de notes</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .back-link {
+            color: var(--primary); text-decoration: none; font-weight: 500;
+            display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;
+        }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        /* Cards */
+        .card {
+            background: white; border-radius: var(--radius-card); padding: 1.75rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;
+        }
+        .card-header h3 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; }
+
+        .info-grid {
+            display: flex; flex-wrap: wrap; gap: 1.5rem 3rem;
+            background: var(--gray-100); padding: 1rem 1.5rem; border-radius: 16px; margin-bottom: 2rem;
+        }
+        .info-item { display: flex; flex-direction: column; }
+        .info-label { font-size: 0.8rem; color: var(--gray-600); }
+        .info-value { font-weight: 600; }
+
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 0.8rem 0.5rem; color: var(--gray-600); border-bottom: 1px solid var(--gray-200); }
+        td { padding: 0.9rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
+
+        .appreciation-badge {
+            display: inline-block; padding: 0.25rem 0.75rem; border-radius: 40px;
+            font-size: 0.8rem; font-weight: 500;
+        }
+
+        .recap {
+            margin-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: flex-end;
+            gap: 2rem; font-size: 1rem;
+        }
+        .badge-decision {
+            padding: 0.3rem 1rem; border-radius: 40px; font-weight: 600;
+        }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; border-radius: 14px; padding: 1rem 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 12px; border-left: 5px solid; }
+        .toast.success { border-left-color: var(--success); }
+
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600);
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="#" class="nav-item active"><i class="fas fa-star"></i><span>Relevé de notes</span></a>
+        <a href="documents.html" class="nav-item"><i class="fas fa-file-alt"></i><span>Documents</span></a>
+        <a href="profil.html" class="nav-item"><i class="fas fa-id-card"></i><span>Mon profil</span></a>
+        <a href="autoriser-pc.html" class="nav-item"><i class="fas fa-desktop"></i><span>Autoriser un PC</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">MK</div>
+            <div class="user-details">
+                <div class="user-name">Marie Koné</div>
+                <div class="user-role">Apprenante</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<!-- ========== CONTENU PRINCIPAL ========== -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Relevé de notes</h1>
+            <p>Consultation de vos résultats</p>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-globe"></i><span>Réseau EMES local</span>
+            <i class="fas fa-circle-check" style="color: var(--success);"></i>
+        </div>
+    </div>
+
+    <a href="dashboard.html" class="back-link"><i class="fas fa-arrow-left"></i> Retour au tableau de bord</a>
+
+    <!-- Infos apprenant -->
+    <div class="info-grid">
+        <div class="info-item"><span class="info-label">Apprenant</span><span class="info-value">Marie Koné</span></div>
+        <div class="info-item"><span class="info-label">Formation</span><span class="info-value">Développement Web Full Stack</span></div>
+        <div class="info-item"><span class="info-label">Superviseur</span><span class="info-value">Emmanuel Kossi</span></div>
+        <div class="info-item"><span class="info-label">Période</span><span class="info-value">5 Avril 2026 – 5 Juillet 2026</span></div>
+    </div>
+
+    <!-- Tableau des notes -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-table"></i> Notes par matière</h3>
+            <!-- Bouton de génération supprimé -->
+        </div>
+        <div class="table-container">
+            <table id="notesTable">
+                <thead><tr><th>Matière</th><th>Coefficient</th><th>Note /20</th><th>Points</th><th>Appréciation</th></tr></thead>
+                <tbody id="notesBody"></tbody>
+            </table>
+        </div>
+        <div id="recapContainer" class="recap"></div>
+    </div>
+
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../admin/dashboard.html"><i class="fas fa-user-shield"></i> Admin</a>
+            <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Données simulées (Marie Koné)
+    const formation = {
+        nom: 'Développement Web Full Stack',
+        superviseur: 'Emmanuel Kossi',
+        dateDebut: '5 Avril 2026',
+        dateFin: '5 Juillet 2026',
+        matieres: [
+            { nom: 'HTML / CSS', coef: 2 },
+            { nom: 'JavaScript', coef: 3 },
+            { nom: 'PHP / MySQL', coef: 3 },
+            { nom: 'React.js', coef: 2 }
+        ],
+        notes: [16, 14, 15, 13]
+    };
+
+    function getAppreciation(note) {
+        if (note < 10) return 'Insuffisant';
+        if (note < 12) return 'Passable';
+        if (note < 14) return 'Assez bien';
+        if (note < 16) return 'Bien';
+        if (note < 18) return 'Très bien';
+        return 'Excellent';
+    }
+
+    function getAppreciationColor(note) {
+        if (note < 10) return '#fee2e2';
+        if (note < 12) return '#fef3c7';
+        if (note < 14) return '#e0f2fe';
+        if (note < 16) return '#e6f7e6';
+        if (note < 18) return '#dbeafe';
+        return '#f3e8ff';
+    }
+
+    function getMentionColor(moy) {
+        if (moy < 10) return '#fee2e2';
+        if (moy < 12) return '#fef3c7';
+        if (moy < 14) return '#e0f2fe';
+        if (moy < 16) return '#e6f7e6';
+        if (moy < 18) return '#dbeafe';
+        return '#f3e8ff';
+    }
+
+    const tbody = document.getElementById('notesBody');
+    let totalPoints = 0, totalCoef = 0;
+    let rows = '';
+    formation.matieres.forEach((mat, idx) => {
+        const note = formation.notes[idx];
+        const points = note * mat.coef;
+        totalPoints += points;
+        totalCoef += mat.coef;
+        const appreciation = getAppreciation(note);
+        rows += `<tr>
+            <td>${mat.nom}</td><td>${mat.coef}</td><td>${note}</td><td>${points.toFixed(1)}</td>
+            <td><span class="appreciation-badge" style="background:${getAppreciationColor(note)};">${appreciation}</span></td>
+        </tr>`;
+    });
+    tbody.innerHTML = rows;
+
+    const moyenne = totalCoef ? (totalPoints / totalCoef) : 0;
+    const mention = moyenne >= 16 ? 'Très Bien' : moyenne >= 14 ? 'Bien' : moyenne >= 12 ? 'Assez Bien' : moyenne >= 10 ? 'Passable' : 'Insuffisant';
+    const reussite = moyenne >= 12 ? 'Admis' : 'Non admis';
+
+    document.getElementById('recapContainer').innerHTML = `
+        <div><strong>Total coefficients :</strong> ${totalCoef}</div>
+        <div><strong>Moyenne générale :</strong> ${moyenne.toFixed(2)} / 20</div>
+        <div><strong>Mention :</strong> <span class="appreciation-badge" style="background:${getMentionColor(moyenne)};">${mention}</span></div>
+        <div><strong>Décision :</strong> <span class="badge-decision" style="background:${reussite === 'Admis' ? '#e6f7e6' : '#fee2e2'}; color:${reussite === 'Admis' ? '#0f6e3f' : '#b91c1c'};">${reussite}</span></div>
+    `;
+
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'times-circle'}"></i><span class="message">${msg}</span><span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 3500);
+    }
+
+    // Navigation fluide
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) { window.location.href = url; }
+        }
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http')|| href.startsWith('//')|| href.startsWith('#')) return;
+            if (e.ctrlKey||e.metaKey) return;
+            if (link.closest('.btn-primary')) return;
+            if (href.includes('apprenant/')||href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({url:newUrl},'',newUrl);
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

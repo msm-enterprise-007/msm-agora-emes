@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Superviseur - Validation présences</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        .filter-bar {
+            display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+            background: white; padding: 1rem 1.5rem; border-radius: 16px;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .filter-group { display: flex; align-items: center; gap: 0.5rem; }
+        .filter-select {
+            padding: 0.4rem 1rem; border: 1px solid var(--gray-200); border-radius: 30px;
+            font-size: 0.85rem; background: white;
+        }
+
+        .card {
+            background: white; border-radius: var(--radius-card); padding: 1.75rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;
+        }
+        .card-header h3 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; }
+
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 0.8rem 0.5rem; color: var(--gray-600); border-bottom: 1px solid var(--gray-200); }
+        td { padding: 0.9rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
+        tr.clickable { cursor: pointer; }
+        tr.clickable:hover { background: var(--gray-50); }
+
+        .badge-status {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.8rem;
+            border-radius: 40px; font-size: 0.75rem; font-weight: 500;
+        }
+        .status-attente { background: #fff3cd; color: #856404; }
+        .status-valide { background: #e6f7e6; color: #0f6e3f; }
+        .status-rejete { background: #fee2e2; color: #b91c1c; }
+
+        .btn-icon-sm {
+            background: transparent; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 10px; display: inline-flex;
+            align-items: center; justify-content: center; color: var(--gray-600);
+            cursor: pointer; transition: all 0.15s; margin-right: 4px;
+        }
+        .btn-icon-sm.validate:hover { background: var(--success); border-color: var(--success); color: white; }
+        .btn-icon-sm.reject:hover { background: var(--danger); border-color: var(--danger); color: white; }
+
+        /* Modale */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .modal-card {
+            background: white; border-radius: 24px; width: 500px; max-width: 95%;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        .modal-header {
+            padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 600; }
+        .modal-close { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--gray-600); }
+        .modal-body { padding: 1.75rem; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; border-radius: 14px; padding: 1rem 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 12px; border-left: 5px solid; }
+        .toast.success { border-left-color: var(--success); }
+
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600);
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="ressources.html" class="nav-item"><i class="fas fa-folder-open"></i><span>Ressources</span></a>
+        <a href="notes-formations.html" class="nav-item"><i class="fas fa-pen"></i><span>Notes & Évaluations</span></a>
+        <a href="#" class="nav-item active"><i class="fas fa-check-double"></i><span>Validation présences</span></a>
+        <a href="profil.html" class="nav-item"><i class="fas fa-id-card"></i><span>Mon profil</span></a>
+        <a href="autoriser-pc.html" class="nav-item"><i class="fas fa-desktop"></i><span>Autoriser un PC</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">EK</div>
+            <div class="user-details">
+                <div class="user-name">Emmanuel Kossi</div>
+                <div class="user-role">Superviseur</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<!-- ========== CONTENU PRINCIPAL ========== -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Validation des présences</h1>
+            <p>Pointages de secours et justificatifs en attente</p>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-globe"></i><span>Accès distant</span>
+            <i class="fas fa-shield-alt" style="color: var(--primary);"></i>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>Type</label>
+            <select id="filterType" class="filter-select">
+                <option value="all">Tous</option>
+                <option value="pointage">Pointages de secours</option>
+                <option value="absence">Demandes d'absence</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Statut</label>
+            <select id="filterStatus" class="filter-select">
+                <option value="attente" selected>En attente</option>
+                <option value="valide">Validé</option>
+                <option value="rejete">Rejeté</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Demandes en attente / filtrées -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-clock"></i> Demandes <span id="sectionTitle">en attente</span></h3>
+        </div>
+        <div class="table-container">
+            <table id="requestsTable">
+                <thead><tr><th>Date</th><th>Nom</th><th>Type</th><th>Détails</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="requestsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../admin/dashboard.html"><i class="fas fa-user-shield"></i> Admin</a>
+            <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../apprenant/dashboard.html"><i class="fas fa-user"></i> Apprenant</a>
+        </div>
+    </div>
+</main>
+
+<!-- Modale Détail -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Détail de la demande</h3>
+            <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="detailBody"></div>
+    </div>
+</div>
+
+<script>
+    // Données simulées
+    let requests = [
+        { id: 1, date: '14/04/2026', nom: 'Paul Akakpo', type: 'pointage', heure: '08:45', motif: 'Oubli téléphone', statut: 'attente', justificatif: null },
+        { id: 2, date: '12/04/2026', nom: 'Marc Lawson', type: 'absence', heure: '—', motif: 'Rendez-vous médical', statut: 'attente', justificatif: 'certificat_medical.pdf' },
+        { id: 3, date: '10/04/2026', nom: 'Marie Koné', type: 'pointage', heure: '09:00', motif: 'Panne réseau', statut: 'valide', justificatif: null },
+        { id: 4, date: '08/04/2026', nom: 'Sophie Akakpo', type: 'absence', heure: '—', motif: 'Raison familiale', statut: 'rejete', justificatif: null }
+    ];
+
+    const tbody = document.getElementById('requestsBody');
+    const filterType = document.getElementById('filterType');
+    const filterStatus = document.getElementById('filterStatus');
+    const sectionTitle = document.getElementById('sectionTitle');
+
+    function updateSectionTitle() {
+        const status = filterStatus.value;
+        if (status === 'attente') sectionTitle.textContent = 'en attente';
+        else if (status === 'valide') sectionTitle.textContent = 'validées';
+        else sectionTitle.textContent = 'rejetées';
+    }
+
+    function renderTable() {
+        const type = filterType.value;
+        const status = filterStatus.value;
+
+        let filtered = requests.filter(r => {
+            if (type !== 'all' && r.type !== type) return false;
+            if (status !== 'all' && r.statut !== status) return false;
+            return true;
+        });
+
+        updateSectionTitle();
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem;">Aucune demande</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(r => {
+            const typeLabel = r.type === 'pointage' ? 'Pointage secours' : 'Absence justifiée';
+            const details = r.type === 'pointage' ? `${r.heure} – ${r.motif}` : r.motif;
+            let statusBadge = '';
+            if (r.statut === 'attente') statusBadge = '<span class="badge-status status-attente"><i class="fas fa-hourglass"></i> En attente</span>';
+            else if (r.statut === 'valide') statusBadge = '<span class="badge-status status-valide"><i class="fas fa-check-circle"></i> Validé</span>';
+            else statusBadge = '<span class="badge-status status-rejete"><i class="fas fa-times-circle"></i> Rejeté</span>';
+
+            const actions = r.statut === 'attente' ? `
+                <button class="btn-icon-sm validate" onclick="validateRequest(${r.id})"><i class="fas fa-check"></i></button>
+                <button class="btn-icon-sm reject" onclick="rejectRequest(${r.id})"><i class="fas fa-times"></i></button>
+            ` : '—';
+
+            return `<tr class="clickable" onclick="showDetail(${r.id})">
+                <td>${r.date}</td><td>${r.nom}</td><td>${typeLabel}</td><td>${details}</td><td>${statusBadge}</td>
+                <td onclick="event.stopPropagation()">${actions}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    filterType.addEventListener('change', renderTable);
+    filterStatus.addEventListener('change', renderTable);
+
+    window.validateRequest = (id) => {
+        const req = requests.find(r => r.id === id);
+        if (req) { req.statut = 'valide'; renderTable(); showToast(`Demande de ${req.nom} validée`, 'success'); }
+    };
+
+    window.rejectRequest = (id) => {
+        const req = requests.find(r => r.id === id);
+        if (req) { req.statut = 'rejete'; renderTable(); showToast(`Demande de ${req.nom} rejetée`, 'error'); }
+    };
+
+    const detailModal = document.getElementById('detailModal');
+    window.closeDetailModal = () => detailModal.style.display = 'none';
+    window.showDetail = (id) => {
+        const r = requests.find(r => r.id === id);
+        if (!r) return;
+        const typeLabel = r.type === 'pointage' ? 'Pointage de secours' : 'Demande d\'absence';
+        document.getElementById('detailBody').innerHTML = `
+            <p><strong>Date :</strong> ${r.date}</p>
+            <p><strong>Nom :</strong> ${r.nom}</p>
+            <p><strong>Type :</strong> ${typeLabel}</p>
+            ${r.type === 'pointage' ? `<p><strong>Heure :</strong> ${r.heure}</p>` : ''}
+            <p><strong>Motif :</strong> ${r.motif}</p>
+            ${r.justificatif ? `<p><strong>Justificatif :</strong> <i class="fas fa-file-pdf"></i> ${r.justificatif}</p>` : '<p><em>Aucun justificatif fourni</em></p>'}
+            <p><strong>Statut :</strong> ${r.statut}</p>
+        `;
+        detailModal.style.display = 'flex';
+    };
+
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'times-circle'}"></i><span class="message">${msg}</span><span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 3500);
+    }
+
+    renderTable();
+
+    // Navigation fluide
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) { window.location.href = url; }
+        }
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http')|| href.startsWith('//')|| href.startsWith('#')) return;
+            if (e.ctrlKey||e.metaKey) return;
+            if (link.closest('.btn-icon-sm')) return;
+            if (href.includes('superviseur/')||href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({url:newUrl},'',newUrl);
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

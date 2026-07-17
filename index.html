@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Connexion</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 24px;
+            --radius-input: 14px;
+            --shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.05), 0 4px 10px -4px rgba(0, 0, 0, 0.02);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            color: var(--gray-800);
+            animation: pageFadeIn 0.3s ease-out;
+        }
+
+        @keyframes pageFadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* Classe pour masquer la page avant navigation (utilisée par le script) */
+        body.page-exit {
+            animation: pageFadeOut 0.2s ease-in forwards;
+        }
+
+        @keyframes pageFadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow);
+            padding: 2.5rem 2rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .logo-area {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 24px;
+            box-shadow: 0 8px 16px -6px rgba(30, 58, 138, 0.25);
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0b1e3a;
+        }
+
+        .logo-sub {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-top: 2px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            text-align: center;      /* Centré */
+        }
+
+        .subhead {
+            color: var(--gray-600);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            text-align: center;      /* Cohérence */
+        }
+
+        /* Indicateur réseau */
+        .network-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            margin-bottom: 2rem;
+            background: var(--gray-100);
+            border-left: 4px solid var(--gray-400);
+            transition: all 0.2s ease;
+        }
+
+        .network-status.local {
+            background: #e6f7e6;
+            border-left-color: var(--success);
+        }
+
+        .network-status.external {
+            background: #fee2e2;
+            border-left-color: var(--danger);
+        }
+
+        .network-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .network-left i {
+            font-size: 1.25rem;
+            width: 1.5rem;
+            text-align: center;
+        }
+
+        .local .network-left i { color: var(--success); }
+        .external .network-left i { color: var(--danger); }
+
+        .network-label {
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .network-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .local .network-badge i { color: var(--success); }
+        .external .network-badge i { color: var(--danger); }
+
+        /* Formulaire */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .input-icon-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.9rem 1rem 0.9rem 2.75rem;
+            background: white;
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-input);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--gray-800);
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        /* Rappel MAC */
+        .mac-info {
+            background: var(--gray-50);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin: 1.5rem 0 1.75rem;
+            border: 1px solid var(--gray-200);
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .mac-info i {
+            color: var(--primary-light);
+            font-size: 1.2rem;
+        }
+
+        .mac-info p {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+
+        .mac-info strong {
+            color: var(--gray-800);
+        }
+
+        /* Bouton */
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 8px 20px -6px rgba(30, 58, 138, 0.3);
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            background: #cbd5e1;
+            box-shadow: none;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* Liens */
+        .links {
+            margin-top: 1.75rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 0.25rem;
+        }
+
+        /* Barre de simulation réorganisée */
+        .simulation-bar {
+            margin-top: 2rem;
+            padding-top: 1.25rem;
+            border-top: 1px dashed var(--gray-200);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .simulation-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--gray-600);
+        }
+
+        .simulation-label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 500;
+        }
+
+        .simulation-actions a {
+            color: var(--primary);
+            margin-left: 1rem;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .simulation-actions i {
+            margin-right: 0.25rem;
+        }
+
+        .role-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .role-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 1.75rem 1.25rem;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .simulation-actions a {
+                margin-left: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="card">
+        <!-- Logo -->
+        <div class="logo-area">
+            <div class="logo">
+                <div class="logo-icon">A</div>
+                <div>
+                    <div class="logo-text">AGOR@-EMES</div>
+                    <div class="logo-sub">Intranet • Gestion des présences</div>
+                </div>
+            </div>
+        </div>
+
+        <h1>Connexion</h1>
+        <div class="subhead">Accès sécurisé au réseau EMES Sarl</div>
+
+        <!-- Bandeau réseau -->
+        <div id="networkBanner" class="network-status">
+            <div class="network-left">
+                <i id="wifiIcon" class="fas fa-wifi"></i>
+                <span id="networkLabel" class="network-label">Réseau EMES local</span>
+            </div>
+            <div class="network-badge">
+                <i id="statusIcon" class="fas fa-check-circle"></i>
+                <span id="statusText">connecté</span>
+            </div>
+        </div>
+
+        <form id="loginForm" onsubmit="return false;">
+            <div class="form-group">
+                <label for="email">Email professionnel</label>
+                <div class="input-icon-wrapper">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="email" placeholder="prenom.nom@emes.bj" value="stagiaire@emes.bj" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <div class="input-icon-wrapper">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="password" placeholder="••••••••" value="12345678" required>
+                </div>
+            </div>
+
+            <div id="macReminder" class="mac-info hidden">
+                <i class="fas fa-mobile-alt"></i>
+                <p>
+                    <strong>Adresse MAC privée</strong><br>
+                    Pour le pointage automatique, Vous pouvez laissé l'option "Adresse Wi-Fi privée" sur ce réseau.
+                    <a href="#" style="color: var(--primary); text-decoration: none;">Aide</a>
+                </p>
+            </div>
+
+            <button type="submit" id="loginBtn" class="btn" disabled>
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Se connecter</span>
+            </button>
+
+            <div id="errorMsg" class="error-message hidden">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Accès refusé : vous devez être connecté au réseau local EMES.</span>
+            </div>
+        </form>
+
+        <div class="links">
+            Nouveau ? <a href="demande-acces.html">Faire une demande d'accès (stage/formation)</a>
+        </div>
+
+        <div class="links" style="margin-top: 8px;">
+                    <a href="pointage-secours.html"><i class="fas fa-qrcode"></i> Pointage de secours</a>
+        </div>
+
+        <!-- Barre de simulation en deux lignes -->
+        <div class="simulation-bar">
+            <!-- Première ligne : simulation réseau -->
+            <div class="simulation-row">
+                <span class="simulation-label"><i class="fas fa-flask"></i> Simulation réseau</span>
+                <div class="simulation-actions">
+                    <a href="#" onclick="simulateNetwork(true)"><i class="fas fa-wifi"></i> Local</a>
+                    <a href="#" onclick="simulateNetwork(false)"><i class="fas fa-globe"></i> Externe</a>
+                </div>
+            </div>
+            <!-- Deuxième ligne : accès rôles -->
+            <!-- <div class="role-links">
+                <a href="stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+                <a href="admin/dashboard.html"><i class="fas fa-user-shield"></i> Admin</a>
+                <a href="apprenant/dashboard.html"><i class="fas fa-user"></i> Apprenant</a>
+                <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+            </div> -->
+        </div>
+    </div>
+</div>
+
+<script>
+    let isLocalNetwork = true;
+
+    const banner = document.getElementById('networkBanner');
+    const wifiIcon = document.getElementById('wifiIcon');
+    const networkLabel = document.getElementById('networkLabel');
+    const statusIcon = document.getElementById('statusIcon');
+    const statusText = document.getElementById('statusText');
+    const macReminder = document.getElementById('macReminder');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    function updateUI(local) {
+        if (local) {
+            banner.className = 'network-status local';
+            wifiIcon.className = 'fas fa-wifi';
+            networkLabel.innerText = 'Réseau EMES local';
+            statusIcon.className = 'fas fa-check-circle';
+            statusText.innerText = 'connecté';
+            macReminder.classList.remove('hidden');
+            loginBtn.disabled = false;
+            errorMsg.classList.add('hidden');
+        } else {
+            banner.className = 'network-status external';
+            wifiIcon.className = 'fas fa-wifi';
+            networkLabel.innerText = 'Réseau EMES local';
+            statusIcon.className = 'fas fa-times-circle';
+            statusText.innerText = 'déconnecté';
+            macReminder.classList.add('hidden');
+            loginBtn.disabled = true;
+            errorMsg.classList.remove('hidden');
+        }
+    }
+
+    window.simulateNetwork = function(state) {
+        isLocalNetwork = state;
+        updateUI(state);
+    };
+
+    updateUI(isLocalNetwork);
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!isLocalNetwork) {
+            errorMsg.classList.remove('hidden');
+        } else {
+            window.location.href = 'stagiaire/dashboard.html';
+        }
+    });
+
+    loginBtn.addEventListener('click', function(e) {
+        if (loginBtn.disabled) return;
+        e.preventDefault();
+        window.location.href = 'stagiaire/dashboard.html';
+    });
+
+    (function() {
+        // Applique une transition de sortie sur tous les liens internes
+        const allLinks = document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([href^="mailto"]):not([href^="tel"])');
+        
+        allLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                // Ne pas intercepter les liens qui changent de domaine ou les téléchargements
+                if (href && !href.startsWith('http') && !href.startsWith('//')) {
+                    e.preventDefault();
+                    document.body.classList.add('page-exit');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 150); // Durée légèrement inférieure à l'animation
+                }
+            });
+        });
+    })();
+</script>
+
+</body>
+</html>

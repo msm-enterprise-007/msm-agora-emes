@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Admin - Détail utilisateur</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .back-link { color: var(--primary); text-decoration: none; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        .card {
+            background: white; border-radius: var(--radius-card); padding: 1.75rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;
+        }
+        .card-header h3 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; }
+
+        .badge-status {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.8rem;
+            border-radius: 40px; font-size: 0.75rem; font-weight: 500;
+        }
+        .status-actif { background: #e6f7e6; color: #0f6e3f; }
+        .status-inactif { background: #f1f5f9; color: #334155; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+        .device-item {
+            display: flex; align-items: center; gap: 1rem; padding: 0.75rem;
+            background: var(--gray-50); border-radius: 14px; margin-bottom: 0.5rem;
+        }
+
+        .table-mini { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .table-mini th { text-align: left; padding: 0.6rem 0.5rem; color: var(--gray-600); font-weight: 500; border-bottom: 1px solid var(--gray-200); }
+        .table-mini td { padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
+
+        .task-card {
+            background: white; border-radius: 14px; padding: 1rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s, border-color 0.2s; cursor: pointer;
+            margin-bottom: 0.75rem;
+        }
+        .task-card:hover { box-shadow: var(--shadow-md); border-color: var(--primary-light); }
+
+        .task-priority { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 20px; font-weight: 600; }
+        .priority-high { background: #fee2e2; color: var(--danger); }
+        .priority-medium { background: #fef3c7; color: var(--warning); }
+        .priority-low { background: #e6f7e6; color: var(--success); }
+
+        .task-status-afaire { color: #64748b; }
+        .task-status-encours { color: #2563eb; }
+        .task-status-rapport { color: #f59e0b; }
+        .task-status-termine { color: #10b981; }
+
+        .deadline-today { background: #fef3c7; padding: 0.1rem 0.4rem; border-radius: 12px; font-weight: 500; }
+        .deadline-overdue { background: #fee2e2; padding: 0.1rem 0.4rem; border-radius: 12px; font-weight: 500; color: var(--danger); }
+
+        .btn-primary {
+            background: var(--primary); border: none; padding: 0.6rem 1.5rem; border-radius: 30px;
+            font-size: 0.9rem; font-weight: 500; color: white; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            box-shadow: 0 4px 8px rgba(30,58,138,0.1);
+        }
+
+        .btn-outline-danger {
+            background: white; border: 1.5px solid var(--gray-200); padding: 0.6rem 1.5rem;
+            border-radius: 30px; font-size: 0.9rem; font-weight: 500; color: var(--gray-800);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;
+            transition: all 0.15s;
+        }
+        .btn-outline-danger:hover { background: var(--danger); border-color: var(--danger); color: white; }
+
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600); flex-wrap: wrap; gap: 1rem;
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+            .info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="utilisateurs.html" class="nav-item active"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+        <a href="gestion-taches.html" class="nav-item"><i class="fas fa-tasks"></i><span>Gestion des tâches</span></a>
+        <a href="notes-formations.html" class="nav-item"><i class="fas fa-graduation-cap"></i><span>Notes & Formations</span></a>
+        <a href="configuration.html" class="nav-item"><i class="fas fa-cog"></i><span>Configuration</span></a>
+        <a href="journal-audit.html" class="nav-item"><i class="fas fa-history"></i><span>Journal d'audit</span></a>
+        <a href="rapports-presence.html" class="nav-item"><i class="fas fa-file-export"></i><span>Rapports</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">DE</div>
+            <div class="user-details">
+                <div class="user-name">Dr. Emery</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div>
+            <a href="utilisateurs.html" class="back-link"><i class="fas fa-arrow-left"></i> Retour à la liste</a>
+            <h1 id="detailTitle" style="margin-top:0.5rem;">Chargement...</h1>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-globe"></i><span>Accès distant (Admin)</span>
+            <i class="fas fa-shield-alt" style="color: var(--primary); margin-left: 8px;"></i>
+        </div>
+    </div>
+
+    <div class="info-grid">
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-user-circle"></i> Informations</h3></div>
+            <table class="table-mini">
+                <tr><td style="font-weight:500;">Nom complet</td><td id="detailName">-</td></tr>
+                <tr><td style="font-weight:500;">Email</td><td id="detailEmail">-</td></tr>
+                <tr><td style="font-weight:500;">Rôle</td><td id="detailRole">-</td></tr>
+                <tr><td style="font-weight:500;">Statut</td><td id="detailStatus">-</td></tr>
+                <tr><td style="font-weight:500;">Inscription</td><td id="detailDate">-</td></tr>
+            </table>
+        </div>
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-microchip"></i> Appareils</h3></div>
+            <div id="devicesList"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-calendar-week"></i> Historique de présence récent</h3></div>
+        <div style="overflow-x:auto;">
+            <table class="table-mini" id="presenceHistoryTable">
+                <thead><tr><th>Date</th><th>Arrivée</th><th>Départ</th><th>Statut</th></tr></thead>
+                <tbody id="presenceHistoryBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-tasks"></i> Tâches assignées</h3></div>
+        <p style="font-size:0.85rem; color: var(--gray-600); margin-bottom:1rem;">
+            <i class="far fa-calendar-alt"></i> Aujourd'hui : <span id="currentDateDetail"></span>
+        </p>
+        <div id="tasksList" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+    </div>
+
+    <div style="display:flex; gap:1rem;">
+        <button class="btn-primary" onclick="resetPassword()"><i class="fas fa-key"></i> Réinitialiser mot de passe</button>
+        <button class="btn-outline-danger" id="toggleStatusBtn" onclick="toggleUserStatus()"><i class="fas fa-ban"></i> Désactiver</button>
+    </div>
+
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../apprenant/dashboard.html"><i class="fas fa-user"></i> Apprenant</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Date du jour
+    const today = new Date();
+    document.getElementById('currentDateDetail').textContent = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    const usersData = {
+        0: {
+            name: 'Jean Dupont', email: 'jean.dupont@emes.bj', role: 'Stagiaire', status: 'Actif', date: '8 Avr 2026',
+            devices: [
+                { type: 'tel', name: 'Téléphone', mac: 'AA:BB:CC:DD:EE:FF' },
+                { type: 'pc', name: 'PC portable', mac: '11:22:33:44:55:66' }
+            ],
+            presence: [
+                { date: 'Lun 8 Avr', arrivee: '08:30', depart: '17:05', statut: 'Ponctuel' },
+                { date: 'Mar 9 Avr', arrivee: '08:25', depart: '16:50', statut: 'Ponctuel' },
+                { date: 'Mer 10 Avr', arrivee: '08:40', depart: '17:10', statut: 'Retard 10min' }
+            ],
+            tasks: [
+                { title: 'Rédiger documentation API', status: 'En cours', priority: 'Haute', deadline: '15 Avr', taskId: 'api' },
+                { title: 'Corriger bug middleware IP', status: 'À faire', priority: 'Moyenne', deadline: '18 Avr', taskId: 'bugip' }
+            ]
+        },
+        1: {
+            name: 'Marie Koné', email: 'marie.k@emes.bj', role: 'Apprenant', status: 'Actif', date: '5 Avr 2026',
+            devices: [{ type: 'tel', name: 'Téléphone', mac: 'FF:EE:DD:CC:BB:AA' }],
+            presence: [
+                { date: 'Lun 8 Avr', arrivee: '08:45', depart: '17:00', statut: 'Retard 15min' },
+                { date: 'Mar 9 Avr', arrivee: '08:30', depart: '16:55', statut: 'Ponctuel' }
+            ],
+            tasks: [
+                { title: 'Formation Justus - Module 1', status: 'Rapport soumis', priority: 'Haute', deadline: '20 Avr', taskId: 'justus1' }
+            ]
+        }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let userId = urlParams.get('id') || '0';
+    let user = usersData[userId] || usersData[0];
+
+    const savedStatus = localStorage.getItem(`user_${userId}_status`);
+    if (savedStatus) user.status = savedStatus;
+
+    function isToday(deadlineStr) {
+        const parts = deadlineStr.split(' ');
+        const day = parseInt(parts[0]);
+        const monthStr = parts[1];
+        const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+        const month = months.indexOf(monthStr);
+        const currentYear = today.getFullYear();
+        const deadlineDate = new Date(currentYear, month, day);
+        const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        return deadlineDate.getTime() === todayStart.getTime();
+    }
+
+    function isOverdue(deadlineStr) {
+        const parts = deadlineStr.split(' ');
+        const day = parseInt(parts[0]);
+        const monthStr = parts[1];
+        const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+        const month = months.indexOf(monthStr);
+        const currentYear = today.getFullYear();
+        const deadlineDate = new Date(currentYear, month, day);
+        const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        return deadlineDate < todayStart;
+    }
+
+    function renderUser() {
+        document.getElementById('detailTitle').textContent = user.name;
+        document.getElementById('detailName').textContent = user.name;
+        document.getElementById('detailEmail').textContent = user.email;
+        document.getElementById('detailRole').textContent = user.role;
+        document.getElementById('detailStatus').innerHTML = `<span class="badge-status ${user.status==='Actif'?'status-actif':'status-inactif'}"><i class="fas fa-circle"></i> ${user.status}</span>`;
+        document.getElementById('detailDate').textContent = user.date;
+
+        const devicesDiv = document.getElementById('devicesList');
+        if (user.devices.length === 0) {
+            devicesDiv.innerHTML = '<p style="color:var(--gray-600);">Aucun appareil enregistré.</p>';
+        } else {
+            devicesDiv.innerHTML = user.devices.map(d => `
+                <div class="device-item">
+                    <i class="fas fa-${d.type==='tel'?'mobile-alt':'laptop'}" style="width:24px;"></i>
+                    <div style="flex:1;"><strong>${d.name}</strong><br><span style="font-family:monospace; font-size:0.8rem;">${d.mac}</span></div>
+                </div>
+            `).join('');
+        }
+
+        const presenceBody = document.getElementById('presenceHistoryBody');
+        if (user.presence.length === 0) {
+            presenceBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1rem;">Aucun historique récent.</td></tr>';
+        } else {
+            presenceBody.innerHTML = user.presence.map(p => `<tr><td>${p.date}</td><td>${p.arrivee}</td><td>${p.depart}</td><td>${p.statut}</td></tr>`).join('');
+        }
+
+        const tasksDiv = document.getElementById('tasksList');
+        if (user.tasks.length === 0) {
+            tasksDiv.innerHTML = '<p style="color:var(--gray-600); padding:0.5rem;">Aucune tâche assignée.</p>';
+        } else {
+            tasksDiv.innerHTML = user.tasks.map(t => {
+                let statusIcon = 'circle', statusClass = 'task-status-afaire';
+                if (t.status === 'En cours') { statusIcon = 'play-circle'; statusClass = 'task-status-encours'; }
+                else if (t.status === 'Rapport soumis') { statusIcon = 'file-upload'; statusClass = 'task-status-rapport'; }
+                else if (t.status === 'Terminé') { statusIcon = 'check-circle'; statusClass = 'task-status-termine'; }
+
+                let priorityClass = '';
+                if (t.priority === 'Haute') priorityClass = 'priority-high';
+                else if (t.priority === 'Moyenne') priorityClass = 'priority-medium';
+                else priorityClass = 'priority-low';
+
+                let deadlineClass = '';
+                if (isToday(t.deadline)) deadlineClass = 'deadline-today';
+                else if (isOverdue(t.deadline)) deadlineClass = 'deadline-overdue';
+
+                return `
+                    <a href="gestion-taches.html?task=${t.taskId}" style="text-decoration: none; color: inherit;">
+                        <div class="task-card">
+                            <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:0.5rem;">
+                                <span style="font-weight:600; font-size:0.95rem;">${t.title}</span>
+                                <span class="task-priority ${priorityClass}">${t.priority}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; justify-content:space-between;">
+                                <span style="display:flex; align-items:center; gap:0.4rem; font-size:0.8rem;" class="${statusClass}">
+                                    <i class="fas fa-${statusIcon}"></i> ${t.status}
+                                </span>
+                                <span style="font-size:0.7rem; color:var(--gray-600);">
+                                    <i class="far fa-calendar"></i> <span class="${deadlineClass}">${t.deadline}</span>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        const toggleBtn = document.getElementById('toggleStatusBtn');
+        if (user.status === 'Actif') {
+            toggleBtn.innerHTML = '<i class="fas fa-ban"></i> Désactiver';
+            toggleBtn.className = 'btn-outline-danger';
+        } else {
+            toggleBtn.innerHTML = '<i class="fas fa-undo-alt"></i> Réactiver';
+            toggleBtn.className = 'btn-primary';
+        }
+    }
+
+    renderUser();
+
+    window.toggleUserStatus = function() {
+        user.status = user.status === 'Actif' ? 'Inactif' : 'Actif';
+        localStorage.setItem(`user_${userId}_status`, user.status);
+        renderUser();
+        showToast(user.status === 'Actif' ? `${user.name} réactivé(e)` : `${user.name} désactivé(e)`, user.status === 'Actif' ? 'success' : 'warning');
+    };
+
+    window.resetPassword = function() {
+        showToast(`Lien de réinitialisation envoyé à ${user.email}`, 'info');
+    };
+
+    function showToast(msg, type='info') {
+        const container = document.createElement('div');
+        container.style.cssText = 'position:fixed; top:20px; right:20px; z-index:9999;';
+        const toast = document.createElement('div');
+        toast.style.cssText = 'background:white; border-radius:14px; padding:1rem 1.5rem; box-shadow:0 10px 25px -5px rgba(0,0,0,0.1); display:flex; align-items:center; gap:12px; border-left:5px solid;';
+        toast.style.borderLeftColor = type==='success'?'var(--success)':type==='error'?'var(--danger)':type==='warning'?'var(--warning)':'var(--info)';
+        let icon = 'info-circle';
+        if (type==='success') icon='check-circle';
+        else if (type==='error') icon='times-circle';
+        else if (type==='warning') icon='exclamation-triangle';
+        toast.innerHTML = `<i class="fas fa-${icon}"></i><span style="flex:1; font-weight:500;">${msg}</span><span style="cursor:pointer;" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        document.body.appendChild(container);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>container.remove(),300); }, 3500);
+    }
+
+    // Navigation fluide (identique)
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) { window.location.href = url; }
+        }
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http')|| href.startsWith('//')|| href.startsWith('#')) return;
+            if (e.ctrlKey||e.metaKey) return;
+            if (link.closest('.btn-primary')||link.closest('.btn-outline-danger')) return;
+            if (href.includes('admin/')||href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({url:newUrl},'',newUrl);
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

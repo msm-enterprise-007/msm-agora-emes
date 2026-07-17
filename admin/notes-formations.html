@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Admin - Notes & Évaluations</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        .btn-primary {
+            background: var(--primary); border: none; padding: 0.6rem 1.5rem; border-radius: 30px;
+            font-size: 0.9rem; font-weight: 500; color: white; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            box-shadow: 0 4px 8px rgba(30,58,138,0.1);
+        }
+        .btn-outline {
+            background: white; border: 1.5px solid var(--gray-200); padding: 0.6rem 1.5rem;
+            border-radius: 30px; font-size: 0.9rem; font-weight: 500; color: var(--gray-800); cursor: pointer;
+        }
+
+        /* Cards */
+        .card {
+            background: white; border-radius: var(--radius-card); padding: 1.75rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;
+        }
+        .card-header h3 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; }
+
+        .formation-selector {
+            display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+        }
+        .formation-select {
+            padding: 0.6rem 1.2rem; border: 1px solid var(--gray-200); border-radius: 30px;
+            background: white; font-size: 1rem; min-width: 300px;
+        }
+
+        .apprenant-list {
+            display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;
+        }
+        .apprenant-btn {
+            padding: 0.5rem 1.2rem; background: var(--gray-100); border: 1px solid var(--gray-200);
+            border-radius: 30px; font-size: 0.9rem; font-weight: 500; cursor: pointer;
+            transition: all 0.15s;
+        }
+        .apprenant-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .apprenant-btn.inactive { opacity: 0.5; }
+
+        .notes-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .notes-table th { text-align: left; padding: 0.8rem 0.5rem; color: var(--gray-600); border-bottom: 1px solid var(--gray-200); }
+        .notes-table td { padding: 0.9rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
+        .note-input { width: 80px; padding: 0.4rem; border: 1px solid var(--gray-200); border-radius: 8px; text-align: center; }
+
+        .appreciation-badge {
+            display: inline-block; padding: 0.25rem 0.75rem; border-radius: 40px; font-size: 0.8rem; font-weight: 500;
+        }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; border-radius: 14px; padding: 1rem 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 12px; border-left: 5px solid; animation: slideIn 0.3s ease-out; }
+        .toast.success { border-left-color: var(--success); }
+        @keyframes slideIn { 0% { transform: translateX(100%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600);
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="utilisateurs.html" class="nav-item"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+        <a href="gestion-taches.html" class="nav-item"><i class="fas fa-tasks"></i><span>Gestion des tâches</span></a>
+        <a href="formations.html" class="nav-item"><i class="fas fa-graduation-cap"></i><span>Formations</span></a>
+        <a href="#" class="nav-item active"><i class="fas fa-pen"></i><span>Notes & Évaluations</span></a>
+        <a href="configuration.html" class="nav-item"><i class="fas fa-cog"></i><span>Configuration</span></a>
+        <a href="journal-audit.html" class="nav-item"><i class="fas fa-history"></i><span>Journal d'audit</span></a>
+        <a href="rapports-presence.html" class="nav-item"><i class="fas fa-file-export"></i><span>Rapports</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">DE</div>
+            <div class="user-details">
+                <div class="user-name">Dr. Emery</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<!-- ========== CONTENU PRINCIPAL ========== -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Notes & Évaluations</h1>
+            <p>Saisie des notes et génération de bulletins</p>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-globe"></i><span>Accès distant (Admin)</span>
+            <i class="fas fa-shield-alt" style="color: var(--primary);"></i>
+        </div>
+    </div>
+
+    <!-- Sélection formation -->
+    <div class="card">
+        <div class="formation-selector">
+            <label><i class="fas fa-book-open"></i> Formation :</label>
+            <select id="formationSelect" class="formation-select"></select>
+        </div>
+        <div id="superviseurInfo" style="margin-bottom:1rem; color:var(--gray-600);"></div>
+        <div class="apprenant-list" id="apprenantList"></div>
+    </div>
+
+    <!-- Tableau de notes -->
+    <div class="card" id="notesCard">
+        <div class="card-header">
+            <h3><i class="fas fa-pencil-alt"></i> Notes de <span id="selectedApprenantName">—</span></h3>
+            <div style="display:flex; gap:1rem;">
+                <button class="btn-primary" id="saveNotesBtn"><i class="fas fa-save"></i> Enregistrer</button>
+                <button class="btn-primary" id="generateBulletinBtn"><i class="fas fa-file-pdf"></i> Générer bulletin</button>
+            </div>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="notes-table" id="notesTable">
+                <thead><tr><th>Matière</th><th>Coefficient</th><th>Note /20</th><th>Moy. pondérée</th><th>Appréciation</th></tr></thead>
+                <tbody id="notesBody"></tbody>
+                <tfoot id="notesFooter"></tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../apprenant/dashboard.html"><i class="fas fa-user"></i> Apprenant</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+        </div>
+    </div>
+</main>
+
+<script>
+    // ---------- DONNÉES SIMULÉES (reprises de formations.html) ----------
+    const formations = [
+        {
+            id: 1,
+            nom: 'Développement Web Full Stack',
+            superviseur: 'Emmanuel Kossi',
+            matieres: [
+                { nom: 'HTML / CSS', coef: 2 },
+                { nom: 'JavaScript', coef: 3 },
+                { nom: 'PHP / MySQL', coef: 3 },
+                { nom: 'React.js', coef: 2 }
+            ],
+            apprenants: [
+                { nom: 'Marie Koné', actif: true, notes: [16, 14, 15, 13] },
+                { nom: 'Marc Lawson', actif: true, notes: [14, 12, 13, 11] },
+                { nom: 'Julie A.', actif: true, notes: [18, 16, 17, 15] },
+                { nom: 'Thomas Z.', actif: true, notes: [10, 11, 9, 12] }
+            ]
+        },
+        {
+            id: 2,
+            nom: 'Administration Réseaux & Sécurité',
+            superviseur: 'Emmanuel Kossi',
+            matieres: [
+                { nom: 'Réseaux TCP/IP', coef: 3 },
+                { nom: 'Sécurité informatique', coef: 3 },
+                { nom: 'Windows Server', coef: 2 }
+            ],
+            apprenants: [
+                { nom: 'Sophie Akakpo', actif: true, notes: [17, 15, 14] },
+                { nom: 'Paul Akakpo', actif: true, notes: [13, 12, 15] },
+                { nom: 'Eric M.', actif: false, notes: [10, 11, 9] }
+            ]
+        }
+    ];
+
+    let currentFormation = formations[0];
+    let currentApprenant = currentFormation.apprenants.find(a => a.actif) || currentFormation.apprenants[0];
+
+    // Remplir select formation
+    const formationSelect = document.getElementById('formationSelect');
+    formationSelect.innerHTML = formations.map(f => `<option value="${f.id}">${f.nom}</option>`).join('');
+    formationSelect.addEventListener('change', (e) => {
+        currentFormation = formations.find(f => f.id === parseInt(e.target.value));
+        const actifApprenants = currentFormation.apprenants.filter(a => a.actif);
+        currentApprenant = actifApprenants.length ? actifApprenants[0] : currentFormation.apprenants[0];
+        renderApprenantList();
+        renderNotes();
+        document.getElementById('superviseurInfo').innerHTML = `<i class="fas fa-user-tie"></i> Superviseur : ${currentFormation.superviseur}`;
+    });
+
+    function renderApprenantList() {
+        const listDiv = document.getElementById('apprenantList');
+        const actifs = currentFormation.apprenants.filter(a => a.actif);
+        if (actifs.length === 0) {
+            listDiv.innerHTML = '<p style="color:var(--gray-600);">Aucun apprenant actif dans cette formation.</p>';
+            return;
+        }
+        listDiv.innerHTML = actifs.map(a => `
+            <div class="apprenant-btn ${a.nom === currentApprenant.nom ? 'active' : ''}" data-nom="${a.nom}">
+                ${a.nom}
+            </div>
+        `).join('');
+        document.querySelectorAll('.apprenant-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentApprenant = currentFormation.apprenants.find(a => a.nom === btn.dataset.nom);
+                renderApprenantList();
+                renderNotes();
+            });
+        });
+    }
+
+    function getAppreciation(note) {
+        if (note < 10) return 'Insuffisant';
+        if (note < 12) return 'Passable';
+        if (note < 14) return 'Assez bien';
+        if (note < 16) return 'Bien';
+        if (note < 18) return 'Très bien';
+        return 'Excellent';
+    }
+
+    function getAppreciationColor(note) {
+        if (note < 10) return '#fee2e2';
+        if (note < 12) return '#fef3c7';
+        if (note < 14) return '#e0f2fe';
+        if (note < 16) return '#e6f7e6';
+        if (note < 18) return '#dbeafe';
+        return '#f3e8ff';
+    }
+
+    function getMentionColor(moy) {
+    if (moy < 10) return '#fee2e2';
+    if (moy < 12) return '#fef3c7';
+    if (moy < 14) return '#e0f2fe';
+    if (moy < 16) return '#e6f7e6';
+    if (moy < 18) return '#dbeafe';
+    return '#f3e8ff';
+    }
+
+    function renderNotes() {
+        document.getElementById('selectedApprenantName').textContent = currentApprenant.nom;
+        const tbody = document.getElementById('notesBody');
+        const matieres = currentFormation.matieres;
+        const notes = currentApprenant.notes || matieres.map(() => 0);
+
+        let totalPoints = 0, totalCoef = 0;
+        let rows = '';
+        matieres.forEach((mat, idx) => {
+            const note = notes[idx] || 0;
+            const points = note * mat.coef;
+            totalPoints += points;
+            totalCoef += mat.coef;
+            const appreciation = getAppreciation(note);
+            rows += `<tr>
+                <td>${mat.nom}</td>
+                <td>${mat.coef}</td>
+                <td><input type="number" min="0" max="20" step="0.5" class="note-input" data-idx="${idx}" value="${note}"></td>
+                <td>${points.toFixed(1)}</td>
+                <td><span class="appreciation-badge" style="background:${getAppreciationColor(note)};">${appreciation}</span></td>
+            </tr>`;
+        });
+
+        const moyenne = totalCoef ? (totalPoints / totalCoef).toFixed(2) : 0;
+        const mention = moyenne >= 16 ? 'Très Bien' : moyenne >= 14 ? 'Bien' : moyenne >= 12 ? 'Assez Bien' : moyenne >= 10 ? 'Passable' : 'Insuffisant';
+        const reussite = moyenne >= 12 ? 'Admis' : 'Non admis';
+
+        // const footer = `<tr style="border-top:2px solid var(--gray-300); font-weight:600;">
+        //     <td>Total</td><td>${totalCoef}</td><td></td><td>${totalPoints.toFixed(1)}</td><td></td>
+        // </tr>
+        // <tr><td colspan="5" style="padding-top:1rem;">
+        //     Moyenne : ${moyenne}/20 &nbsp;|&nbsp; Mention : ${mention} &nbsp;|&nbsp; Décision : ${reussite}
+        // </td></tr>`;
+
+        const footer = `<tr style="border-top:2px solid var(--gray-300); font-weight:600;">
+               <td>Total</td><td>${totalCoef}</td><td></td><td>${totalPoints.toFixed(1)}</td><td></td>
+            </tr>
+            <tr><td colspan="5" style="padding-top:1rem;">
+            Moyenne : ${moyenne}/20 &nbsp;|&nbsp; 
+            Mention : <span style="background:${getMentionColor(parseFloat(moyenne))}; padding:0.2rem 0.6rem; border-radius:40px;">${mention}</span> &nbsp;|&nbsp; 
+            Décision : <span style="background:${reussite === 'Admis' ? '#e6f7e6' : '#fee2e2'}; color:${reussite === 'Admis' ? '#0f6e3f' : '#b91c1c'}; padding:0.2rem 0.6rem; border-radius:40px; font-weight:600;">${reussite}</span>
+        </td></tr>`;
+
+        tbody.innerHTML = rows;
+        document.getElementById('notesFooter').innerHTML = footer;
+
+        // Écouteurs pour mise à jour dynamique
+        document.querySelectorAll('.note-input').forEach(input => {
+            input.addEventListener('input', function() {
+                const idx = this.dataset.idx;
+                const newVal = parseFloat(this.value) || 0;
+                currentApprenant.notes[idx] = newVal;
+                renderNotes();
+            });
+        });
+    }
+
+    function saveNotes() {
+        // Sauvegarde simulée
+        showToast(`Notes de ${currentApprenant.nom} enregistrées`, 'success');
+    }
+
+    function generateBulletin() {
+        // Redirection vers bulletin.html avec les paramètres
+        const formationId = currentFormation.id;
+        const apprenantNom = encodeURIComponent(currentApprenant.nom);
+        // window.location.href = `bulletin.html?formation=${formationId}&apprenant=${apprenantNom}`;
+        window.location.href = `../bulletin.html?formation=${currentFormation.id}&apprenant=${encodeURIComponent(currentApprenant.nom)}`;
+    }
+
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'info-circle'}"></i><span class="message">${msg}</span><span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 3500);
+    }
+
+    // Initialisation
+    renderApprenantList();
+    renderNotes();
+    document.getElementById('superviseurInfo').innerHTML = `<i class="fas fa-user-tie"></i> Superviseur : ${currentFormation.superviseur}`;
+
+    document.getElementById('saveNotesBtn').addEventListener('click', saveNotes);
+    document.getElementById('generateBulletinBtn').addEventListener('click', generateBulletin);
+
+    // Navigation fluide (identique)
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) { window.location.href = url; }
+        }
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http')|| href.startsWith('//')|| href.startsWith('#')) return;
+            if (e.ctrlKey||e.metaKey) return;
+            if (link.closest('.btn-primary')||link.closest('.btn-outline')||link.closest('.apprenant-btn')) return;
+            if (href.includes('admin/')||href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({url:newUrl},'',newUrl);
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

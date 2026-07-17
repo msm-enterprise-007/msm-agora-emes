@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Détail de la tâche</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 22px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0b1e3a;
+        }
+
+        .nav-menu {
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.25rem;
+            border-radius: 14px;
+            color: var(--gray-600);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+
+        .nav-item i {
+            width: 22px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover {
+            background: var(--gray-100);
+            color: var(--gray-800);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-footer {
+            border-top: 1px solid var(--gray-200);
+            padding-top: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            background: var(--primary-light);
+            border-radius: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .user-details {
+            font-size: 0.9rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .user-role {
+            color: var(--gray-600);
+            font-size: 0.8rem;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .back-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .network-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .network-indicator i {
+            color: var(--success);
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--radius-card);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .badge {
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .priority-high { background: #fee2e2; color: var(--danger); }
+        .priority-medium { background: #fef3c7; color: var(--warning); }
+        .priority-low { background: #e6f7e6; color: var(--success); }
+        .status-badge { background: var(--gray-100); color: var(--gray-600); }
+
+        .task-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+            background: var(--gray-50);
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: var(--gray-600);
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-value {
+            font-weight: 500;
+        }
+
+        /* Chat */
+        .chat-container {
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            padding: 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+            background: var(--gray-50);
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 36px;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .message-author {
+            font-weight: 600;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        .message-text {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            box-shadow: var(--shadow-sm);
+            line-height: 1.5;
+        }
+
+        .chat-input-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-icon {
+            background: var(--gray-100);
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--gray-800);
+            transition: all 0.15s;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            padding: 0.75rem 1.8rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 8px rgba(30,58,138,0.1);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1.5px solid var(--gray-200);
+            padding: 0.75rem 1.8rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--gray-800);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .attachments {
+            margin-top: 1rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--gray-50);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modale */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 24px;
+            width: 500px;
+            max-width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .modal-header {
+            padding: 1.5rem 1.75rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--gray-600);
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 1.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            color: var(--gray-800);
+        }
+
+        .required {
+            color: var(--danger);
+            margin-left: 4px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        /* Simulation bar */
+        .simulation-bar {
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .role-links {
+            display: flex;
+            gap: 1.8rem;
+        }
+
+        .role-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        @media (max-width: 1000px) {
+            .sidebar {
+                width: 90px;
+                padding: 1.5rem 0.5rem;
+            }
+            .logo-text, .user-details, .nav-item span {
+                display: none;
+            }
+            .nav-item {
+                justify-content: center;
+            }
+            .main {
+                margin-left: 90px;
+                width: calc(100% - 90px);
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-chart-pie"></i>
+            <span>Tableau de bord</span>
+        </a>
+        <a href="kanban-taches.html" class="nav-item active">
+            <i class="fas fa-columns"></i>
+            <span>Mes tâches</span>
+        </a>
+        <a href="profil.html" class="nav-item">
+            <i class="fas fa-id-card"></i>
+            <span>Mon profil</span>
+        </a>
+        <a href="pointage-manuel.html" class="nav-item">
+            <i class="fas fa-qrcode"></i>
+            <span>Pointage secours</span>
+        </a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">JD</div>
+            <div class="user-details">
+                <div class="user-name">Jean Dupont</div>
+                <div class="user-role">Stagiaire L3 IG</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Déconnexion</span>
+        </a>
+    </div>
+</div>
+
+<!-- Main content -->
+<div class="main">
+    <div class="top-bar">
+        <div>
+            <a href="kanban-taches.html" class="back-link"><i class="fas fa-arrow-left"></i> Retour au Kanban</a>
+            <h1 id="taskTitle" style="margin-top: 0.5rem;">Chargement...</h1>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-wifi"></i>
+            <span>Réseau EMES local</span>
+            <i class="fas fa-circle-check" style="color: var(--success); margin-left: 8px;"></i>
+        </div>
+    </div>
+
+    <!-- Détails de la tâche -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-info-circle"></i> Détails de la tâche</h3>
+            <span id="taskPriorityBadge" class="badge priority-high">Haute priorité</span>
+        </div>
+        <p id="taskDescription" style="margin-bottom: 1rem;">Chargement...</p>
+        
+        <div class="task-meta-grid">
+            <div class="meta-item">
+                <span class="meta-label">Statut</span>
+                <span class="meta-value" id="taskStatus"><i class="fas fa-play-circle" style="color: var(--info);"></i> En cours</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Date limite</span>
+                <span class="meta-value" id="taskDeadline"><i class="far fa-calendar"></i> -</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Assigné par</span>
+                <span class="meta-value" id="taskAssigner">Dr. Emery</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Dernière activité</span>
+                <span class="meta-value">Il y a 2 heures</span>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+            <button class="btn-primary" id="openReportModalBtn"><i class="fas fa-file-upload"></i> Soumettre un rapport</button>
+            <button class="btn-outline" onclick="alert('Tâche marquée comme terminée (simulation)')"><i class="fas fa-check"></i> Marquer comme terminé</button>
+        </div>
+    </div>
+
+    <!-- Rapports / Fichiers joints -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-paperclip"></i> Rapports soumis</h3>
+        </div>
+        <div id="attachmentsList" class="attachments">
+            <!-- Rempli dynamiquement -->
+        </div>
+        <p style="font-size:0.85rem; color: var(--gray-600); margin-top:1rem;">
+            <i class="fas fa-info-circle"></i> Les rapports sont visibles par l'administration.
+        </p>
+    </div>
+
+    <!-- Chat / Discussion -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-comments"></i> Discussion</h3>
+            <span class="badge status-badge" id="messageCount">0 messages</span>
+        </div>
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages chargés dynamiquement -->
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="messageInput" placeholder="Écrivez votre message...">
+                <input type="file" id="fileAttachment" style="display: none;" multiple>
+                <button class="btn-icon" id="attachBtn"><i class="fas fa-paperclip"></i></button>
+                <button class="btn-icon" id="sendMessageBtn" style="background: var(--primary); color: white;"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <p style="font-size:0.8rem; color: var(--gray-600); margin-top:0.75rem;">
+            <i class="fas fa-lock"></i> Tous les échanges sont enregistrés et consultables par l'administration.
+        </p>
+    </div>
+
+    <!-- Barre de simulation -->
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../admin/dashboard.html"><i class="fas fa-user-shield"></i> Admin</a>
+            <a href="../apprenant/dashboard.html"><i class="fas fa-user-graduate"></i> Apprenant</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Soumettre un rapport -->
+<div class="modal-overlay" id="reportModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="fas fa-file-upload"></i> Soumettre un rapport</h3>
+            <button class="modal-close" id="closeReportModalBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="reportForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Titre du rapport <span class="required">*</span></label>
+                    <input type="text" id="reportTitle" placeholder="Ex: Version finale de la documentation" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="reportDesc" rows="3" placeholder="Décrivez les modifications ou l'avancement..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Fichier(s) joint(s)</label>
+                    <input type="file" id="reportFile" multiple>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" id="cancelReportBtn">Annuler</button>
+                    <button type="submit" class="btn-primary">Soumettre</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DONNÉES SIMULÉES COMPLÈTES ----------
+    const tasksData = {
+        api: {
+            title: "Rédiger documentation API",
+            description: "Finaliser la documentation des endpoints REST pour l'équipe front-end. Inclure des exemples de requêtes et réponses.",
+            priority: "Haute", priorityClass: "priority-high",
+            status: '<i class="fas fa-play-circle" style="color: var(--info);"></i> En cours',
+            deadline: "15 Avril 2026", assigner: "Dr. Emery",
+            attachments: [
+                { name: "Documentation_API_v1.pdf", date: "12 Avr", icon: "fa-file-pdf", color: "var(--danger)" },
+                { name: "Spécifications_Endpoints.docx", date: "10 Avr", icon: "fa-file-word", color: "var(--info)" }
+            ],
+            messages: [
+                { author: "Dr. Emery", avatar: "DE", time: "10 Avr, 14:30", text: "Bonjour Jean, merci d'avancer sur cette doc. N'oubliez pas d'inclure les exemples d'authentification." },
+                { author: "Jean Dupont (Vous)", avatar: "JD", time: "10 Avr, 15:45", text: "Bonjour Docteur, j'ai commencé la rédaction. Je vous ai envoyé un premier jet en PDF. Pouvez-vous me dire si la structure convient ?" },
+                { author: "Dr. Emery", avatar: "DE", time: "11 Avr, 09:15", text: "C'est bien structuré. Ajoutez simplement une section 'Gestion des erreurs' et ce sera parfait." }
+            ]
+        },
+        bugip: {
+            title: "Corriger bug middleware IP",
+            description: "Problème de restriction sur IP dynamique. Certains stagiaires ne peuvent pas se connecter même sur le réseau local.",
+            priority: "Moyenne", priorityClass: "priority-medium",
+            status: '<i class="fas fa-play-circle" style="color: var(--info);"></i> En cours',
+            deadline: "18 Avril 2026", assigner: "Dr. Emery",
+            attachments: [],
+            messages: [
+                { author: "Dr. Emery", avatar: "DE", time: "09 Avr, 11:00", text: "Jean, il semble que le middleware bloque des IP du range 192.168.1.0/24. Vérifiez la configuration." },
+                { author: "Jean Dupont (Vous)", avatar: "JD", time: "09 Avr, 14:20", text: "Je regarde cela. Je pense que le problème vient de la variable d'environnement EMES_LOCAL_IP." }
+            ]
+        },
+        sql: {
+            title: "Optimiser requêtes SQL",
+            description: "Analyse des index et temps de réponse sur la table attendances qui grossit rapidement.",
+            priority: "Basse", priorityClass: "priority-low",
+            status: '<i class="fas fa-circle" style="color: #94a3b8; font-size:0.7rem;"></i> À faire',
+            deadline: "22 Avril 2026", assigner: "Superviseur",
+            attachments: [],
+            messages: []
+        },
+        dependances: {
+            title: "Mise à jour dépendances",
+            description: "Mise à jour Laravel 11 et packages pour corriger les vulnérabilités.",
+            priority: "Moyenne", priorityClass: "priority-medium",
+            status: '<i class="fas fa-play-circle" style="color: var(--info);"></i> En cours',
+            deadline: "12 Avril 2026", assigner: "Dr. Emery",
+            attachments: [],
+            messages: []
+        },
+        tests: {
+            title: "Tests unitaires",
+            description: "Couverture de code sur le module présence pour atteindre 80%.",
+            priority: "Haute", priorityClass: "priority-high",
+            status: '<i class="fas fa-play-circle" style="color: var(--info);"></i> En cours',
+            deadline: "14 Avril 2026", assigner: "Dr. Emery",
+            attachments: [],
+            messages: []
+        },
+        rapport: {
+            title: "Rédiger rapport stage",
+            description: "Rapport final de stage à valider par le superviseur avant soutenance.",
+            priority: "Haute", priorityClass: "priority-high",
+            status: '<i class="fas fa-clock" style="color: var(--warning);"></i> En attente de validation',
+            deadline: "20 Avril 2026", assigner: "Dr. Emery",
+            attachments: [{ name: "Rapport_stage_v1.pdf", date: "13 Avr", icon: "fa-file-pdf", color: "var(--danger)" }],
+            messages: []
+        },
+        serveur: {
+            title: "Installer serveur",
+            description: "Configuration Ubuntu Server 22.04 + Nginx.",
+            priority: "Moyenne", priorityClass: "priority-medium",
+            status: '<i class="fas fa-check-circle" style="color: var(--success);"></i> Terminé',
+            deadline: "5 Avril 2026", assigner: "Dr. Emery",
+            attachments: [],
+            messages: []
+        },
+        bdd: {
+            title: "Créer base de données",
+            description: "Modèle relationnel et migrations Laravel.",
+            priority: "Basse", priorityClass: "priority-low",
+            status: '<i class="fas fa-check-circle" style="color: var(--success);"></i> Terminé',
+            deadline: "3 Avril 2026", assigner: "Dr. Emery",
+            attachments: [],
+            messages: []
+        }
+    };
+
+    // Récupération du paramètre d'URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const taskId = urlParams.get('task') || 'api';
+    const task = tasksData[taskId] || tasksData.api;
+
+    // Mise à jour de l'interface
+    document.getElementById('taskTitle').textContent = task.title;
+    document.getElementById('taskDescription').textContent = task.description;
+    const badge = document.getElementById('taskPriorityBadge');
+    badge.textContent = task.priority + ' priorité';
+    badge.className = 'badge ' + task.priorityClass;
+    document.getElementById('taskStatus').innerHTML = task.status;
+    document.getElementById('taskDeadline').innerHTML = `<i class="far fa-calendar"></i> ${task.deadline}`;
+    document.getElementById('taskAssigner').textContent = task.assigner;
+
+    // Attachments
+    const attachDiv = document.getElementById('attachmentsList');
+    function renderAttachments() {
+        if (task.attachments.length === 0) {
+            attachDiv.innerHTML = '<p style="color: var(--gray-600); font-size:0.9rem;">Aucun rapport soumis pour le moment.</p>';
+        } else {
+            attachDiv.innerHTML = task.attachments.map(file => `
+                <div class="file-item">
+                    <i class="fas ${file.icon}" style="color: ${file.color};"></i>
+                    <span>${file.name}</span>
+                    <span style="margin-left: auto; font-size:0.8rem; color: var(--gray-600);">${file.date}</span>
+                </div>
+            `).join('');
+        }
+    }
+    renderAttachments();
+
+    // Messages du chat
+    const chatContainer = document.getElementById('chatMessages');
+    function renderMessages() {
+        if (task.messages.length === 0) {
+            chatContainer.innerHTML = '<p style="color: var(--gray-600); text-align: center; padding: 1rem;">Aucun message. Commencez la discussion.</p>';
+            document.getElementById('messageCount').textContent = '0 message';
+        } else {
+            chatContainer.innerHTML = task.messages.map(msg => `
+                <div class="message">
+                    <div class="message-avatar" style="${msg.avatar === 'DE' ? 'background: #1e3a8a;' : ''}">${msg.avatar}</div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-author">${msg.author}</span>
+                            <span class="message-time">${msg.time}</span>
+                        </div>
+                        <div class="message-text">${msg.text}</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('messageCount').textContent = task.messages.length + ' message' + (task.messages.length > 1 ? 's' : '');
+        }
+    }
+    renderMessages();
+
+    // Envoi d'un nouveau message
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendMessageBtn');
+    function addNewMessage(text) {
+        if (!text.trim()) return;
+        const now = new Date();
+        const formattedTime = now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ', ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        task.messages.push({ author: "Jean Dupont (Vous)", avatar: "JD", time: formattedTime, text: text });
+        renderMessages();
+        messageInput.value = '';
+    }
+    sendBtn.addEventListener('click', () => addNewMessage(messageInput.value));
+    messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addNewMessage(messageInput.value); });
+
+    // Pièce jointe réelle
+    const attachBtn = document.getElementById('attachBtn');
+    const fileInput = document.getElementById('fileAttachment');
+    attachBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+        if (fileInput.files.length > 0) {
+            const fileNames = Array.from(fileInput.files).map(f => f.name).join(', ');
+            addNewMessage(`[Pièce jointe : ${fileNames}]`);
+            fileInput.value = '';
+        }
+    });
+
+    // Gestion de la modale de rapport
+    const modal = document.getElementById('reportModal');
+    const openBtn = document.getElementById('openReportModalBtn');
+    const closeBtn = document.getElementById('closeReportModalBtn');
+    const cancelBtn = document.getElementById('cancelReportBtn');
+
+    openBtn.addEventListener('click', () => modal.style.display = 'flex');
+    closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    cancelBtn.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+    document.getElementById('reportForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const title = document.getElementById('reportTitle').value;
+        const fileInput = document.getElementById('reportFile');
+        let fileMsg = '';
+        if (fileInput.files.length > 0) {
+            fileMsg = ` (${fileInput.files.length} fichier(s))`;
+        }
+        alert(`Rapport "${title}" soumis avec succès${fileMsg}.`);
+        modal.style.display = 'none';
+        this.reset();
+    });
+</script>
+
+</body>
+</html>

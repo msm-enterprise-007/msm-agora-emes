@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Accès restreint</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Dans le <head>, ajoute cette ligne -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: var(--gray-800);
+            animation: pageFadeIn 0.3s ease-out;
+        }
+
+        @keyframes pageFadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* Classe pour masquer la page avant navigation (utilisée par le script) */
+        body.page-exit {
+            animation: pageFadeOut 0.2s ease-in forwards;
+        }
+        
+        @keyframes pageFadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-card);
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.05);
+            padding: 40px 32px;
+            border: 1px solid var(--gray-200);
+            text-align: center;
+        }
+
+        .icon-large {
+            font-size: 64px;
+            color: var(--danger);
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .message {
+            color: var(--gray-600);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .qr-container {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid var(--gray-200);
+            margin-bottom: 24px;
+            display: inline-block;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background: var(--gray-100);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            border: 2px dashed var(--gray-300);
+        }
+
+        .qr-code i {
+            font-size: 80px;
+            color: var(--gray-400);
+            margin-bottom: 8px;
+        }
+
+        .steps {
+            text-align: left;
+            background: var(--gray-50);
+            padding: 24px;
+            border-radius: 20px;
+            margin: 24px 0;
+        }
+
+        .step {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .step-text strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .step-text span {
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--gray-200);
+            color: var(--gray-800);
+            margin-left: 12px;
+        }
+
+        .token-display {
+            font-family: monospace;
+            background: var(--gray-100);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 18px;
+            letter-spacing: 2px;
+            margin-top: 12px;
+            display: inline-block;
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="icon-large">
+            <i class="fas fa-lock"></i>
+        </div>
+        <h1>Accès restreint</h1>
+        <p class="message">
+            Votre adresse IP (<span id="ipDisplay">192.168.1.100</span>) n'est pas reconnue comme faisant partie du réseau local EMES.<br>
+            Vous pouvez débloquer temporairement cet accès grâce à votre téléphone déjà connecté à EMES.
+        </p>
+
+        <!-- QR Code réel -->
+        <div class="qr-container">
+            <div class="qr-code" id="qrcode" style="display:flex; align-items:center; justify-content:center; padding: 1rem; background:white; border-radius:12px;"></div>
+            <div class="token-display" id="tokenDisplay">
+                AGOR-E4YL-Y2LY
+            </div>
+        </div>
+        
+        <script>
+            new QRCode(document.getElementById("qrcode"), {
+                text: "AGOR-E4YL-Y2LY",
+                width: 180,
+                height: 180,
+                colorDark: "#1e3a8a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        </script>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-text">
+                    <strong>Prenez votre téléphone</strong>
+                    <span>Assurez-vous qu'il est connecté au Wi-Fi EMES et que vous êtes authentifié sur AGOR@-EMES.</span>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-text">
+                    <strong>Ouvrez "Autoriser un PC"</strong>
+                    <span>Dans le menu de l'application mobile, sélectionnez "Autoriser un PC".</span>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-text">
+                    <strong>Scannez ce QR code</strong>
+                    <span>Ou saisissez le code affiché sous le QR code.</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+            <button class="btn" id="simulateAuthBtn">
+                <i class="fas fa-check-circle"></i> Simuler l'autorisation
+            </button>
+            <a href="login.html" class="btn-outline btn">Retour</a>
+        </div>
+        <p class="footer-note">
+            <i class="fas fa-info-circle"></i> L'autorisation sera valable pour cette session uniquement (8h max).
+        </p>
+    </div>
+</div>
+
+<script>
+    // Afficher une IP simulée
+    document.getElementById('ipDisplay').textContent = '192.168.1.' + Math.floor(Math.random() * 254);
+
+    // Générer un token aléatoire
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+    let token = 'AGOR-';
+    for (let i = 0; i < 4; i++) token += chars[Math.floor(Math.random() * chars.length)];
+    token += '-';
+    for (let i = 0; i < 4; i++) token += chars[Math.floor(Math.random() * chars.length)];
+    document.getElementById('tokenDisplay').textContent = token;
+
+    // Simulation : rediriger vers le dashboard après "autorisation"
+     document.getElementById('simulateAuthBtn').addEventListener('click', function() {
+        alert('✅ Autorisation simulée. Votre IP est maintenant autorisée temporairement.\nVous allez être redirigé vers la page de connexion.');
+        // Dans une application réelle, après autorisation, l'utilisateur doit se reconnecter.
+        window.location.href = 'login.html?authorized=1';
+    });
+
+     (function() {
+        // Applique une transition de sortie sur tous les liens internes
+        const allLinks = document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([href^="mailto"]):not([href^="tel"])');
+        
+        allLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                // Ne pas intercepter les liens qui changent de domaine ou les téléchargements
+                if (href && !href.startsWith('http') && !href.startsWith('//')) {
+                    e.preventDefault();
+                    document.body.classList.add('page-exit');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 150); // Durée légèrement inférieure à l'animation
+                }
+            });
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Admin - Utilisateurs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ========== STYLES (réutilisés et enrichis) ========== */
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        /* Cards */
+        .card {
+            background: white; border-radius: var(--radius-card); padding: 1.75rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;
+        }
+        .card-header h3 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; }
+        .badge { background: var(--gray-100); padding: 0.3rem 0.9rem; border-radius: 40px; font-size: 0.8rem; font-weight: 500; color: var(--gray-600); }
+
+        /* Filtres */
+        .filter-bar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+            background: var(--gray-50); padding: 0.75rem 1.25rem; border-radius: 16px;
+            border: 1px solid var(--gray-200);
+        }
+        .filter-group { display: flex; align-items: center; gap: 0.5rem; }
+        .filter-select, .filter-input {
+            padding: 0.4rem 1rem; border: 1px solid var(--gray-200); border-radius: 30px;
+            font-size: 0.85rem; background: white; font-family: 'Inter', sans-serif;
+        }
+
+        /* Table */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 0.8rem 0.5rem; color: var(--gray-600); font-weight: 500; border-bottom: 1px solid var(--gray-200); }
+        td { padding: 0.9rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
+
+        .badge-status {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.8rem;
+            border-radius: 40px; font-size: 0.75rem; font-weight: 500;
+        }
+        .status-actif { background: #e6f7e6; color: #0f6e3f; }
+        .status-inactif { background: #f1f5f9; color: #334155; }
+
+        .btn-icon-sm {
+            background: transparent; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 10px; display: inline-flex;
+            align-items: center; justify-content: center; color: var(--gray-600);
+            cursor: pointer; transition: all 0.15s; margin-right: 4px;
+            text-decoration: none;
+        }
+        .btn-icon-sm.validate:hover { background: var(--success); border-color: var(--success); color: white; }
+        .btn-icon-sm.reject:hover { background: var(--danger); border-color: var(--danger); color: white; }
+        .btn-icon-sm.edit:hover { background: var(--info); border-color: var(--info); color: white; }
+        .btn-icon-sm.delete:hover { background: var(--danger); border-color: var(--danger); color: white; }
+        .btn-icon-sm.reactivate:hover { background: var(--success); border-color: var(--success); color: white; }
+        .btn-icon-sm.detail:hover { background: var(--primary); border-color: var(--primary); color: white; }
+
+        .btn-primary {
+            background: var(--primary); border: none; padding: 0.5rem 1.2rem; border-radius: 30px;
+            font-size: 0.85rem; font-weight: 500; color: white; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.4rem;
+        }
+        .btn-outline {
+            background: white; border: 1.5px solid var(--gray-200); padding: 0.6rem 1.2rem;
+            border-radius: 30px; font-size: 0.85rem; font-weight: 500; color: var(--gray-800); cursor: pointer;
+        }
+
+        /* Toasts */
+        .toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            background: white; border-radius: 14px; padding: 1rem 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 12px;
+            border-left: 5px solid; animation: slideIn 0.3s ease-out;
+            min-width: 280px;
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+        .toast.info { border-left-color: var(--info); }
+        .toast i { font-size: 1.2rem; }
+        .toast .message { flex: 1; font-weight: 500; }
+        .toast .close-btn { color: var(--gray-600); cursor: pointer; }
+
+        @keyframes slideIn {
+            0% { transform: translateX(100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Modales */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .modal-card {
+            background: white; border-radius: 24px; width: 550px; max-width: 95%;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        .modal-header {
+            padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 600; }
+        .modal-close { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--gray-600); }
+        .modal-body { padding: 1.75rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-row { display: flex; gap: 1rem; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.4rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--gray-200);
+            border-radius: 14px; font-size: 0.9rem; font-family: 'Inter', sans-serif;
+            background: white;
+        }
+        .form-group input:disabled, .form-group select:disabled, .form-group textarea:disabled {
+            background: var(--gray-50); color: var(--gray-600);
+        }
+        .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; }
+
+        .mac-display {
+            font-family: monospace; background: var(--gray-100); padding: 0.5rem 1rem;
+            border-radius: 12px; font-size: 0.9rem; margin-bottom: 0.5rem;
+        }
+
+        /* Simulation bar */
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600); flex-wrap: wrap; gap: 1rem;
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Toasts -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Modale Détail demande -->
+<div class="modal-overlay" id="detailRequestModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Détail de la demande</h3>
+            <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="detailModalContent"></div>
+    </div>
+</div>
+
+<!-- Modale Édition utilisateur (superviseur ou utilisateur validé) -->
+<div class="modal-overlay" id="editUserModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit"></i> Modifier l'utilisateur</h3>
+            <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="editUserForm" onsubmit="return false;">
+                <input type="hidden" id="editIndex">
+                <div class="form-group">
+                    <label>Nom complet</label>
+                    <input type="text" id="editName" disabled>
+                    <div style="font-size:0.75rem; color:var(--gray-600); margin-top:4px;">Non modifiable</div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Rôle</label>
+                    <input type="text" id="editRoleDisplay" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Statut</label>
+                    <select id="editStatus">
+                        <option value="Actif">Actif</option>
+                        <option value="Inactif">Inactif</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" onclick="closeEditModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Nouveau Superviseur -->
+<div class="modal-overlay" id="newSupervisorModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-tie"></i> Nouveau superviseur</h3>
+            <button class="modal-close" onclick="closeNewSupervisorModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="newSupervisorForm" onsubmit="return false;">
+                <div class="form-row">
+                    <div class="form-group"><label>Nom</label><input type="text" id="supName" required></div>
+                    <div class="form-group"><label>Prénom</label><input type="text" id="supFirstname"></div>
+                </div>
+                <div class="form-group"><label>Email</label><input type="email" id="supEmail" required></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" onclick="closeNewSupervisorModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Créer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="#" class="nav-item active"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+        <a href="gestion-taches.html" class="nav-item"><i class="fas fa-tasks"></i><span>Gestion des tâches</span></a>
+        <a href="formations.html" class="nav-item"><i class="fas fa-graduation-cap"></i><span>Formations</span></a>
+        <a href="notes-formations.html" class="nav-item"><i class="fas fa-pen"></i><span>Notes & Évaluations</span></a>
+        <a href="configuration.html" class="nav-item"><i class="fas fa-cog"></i><span>Configuration</span></a>
+        <a href="journal-audit.html" class="nav-item"><i class="fas fa-history"></i><span>Journal d'audit</span></a>
+        <a href="rapports-presence.html" class="nav-item"><i class="fas fa-file-export"></i><span>Rapports</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">DE</div>
+            <div class="user-details">
+                <div class="user-name">Dr. Emery</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<!-- ========== CONTENU PRINCIPAL ========== -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Gestion des utilisateurs</h1>
+            <p>Validation des demandes et supervision des comptes</p>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-globe"></i><span>Accès distant (Admin)</span>
+            <i class="fas fa-shield-alt" style="color: var(--primary); margin-left: 8px;"></i>
+        </div>
+    </div>
+
+    <!-- Demandes en attente -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-clock"></i> Demandes d'inscription en attente</h3>
+            <span class="badge" id="pendingCount">2</span>
+        </div>
+        <div class="table-container">
+            <table id="pendingTable">
+                <thead><tr><th>Nom</th><th>Email</th><th>Type</th><th>Date</th><th>Actions</th></tr></thead>
+                <tbody id="pendingBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Liste des utilisateurs validés -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-list"></i> Utilisateurs actifs / inactifs</h3>
+            <button class="btn-primary" id="newSupervisorBtn"><i class="fas fa-user-plus"></i> Nouveau superviseur</button>
+        </div>
+
+        <div class="filter-bar">
+            <div class="filter-group"><label><i class="fas fa-search"></i></label><input type="text" class="filter-input" id="searchInput" placeholder="Rechercher..."></div>
+            <div class="filter-group">
+                <label>Rôle</label>
+                <select class="filter-select" id="roleFilter">
+                    <option value="all">Tous</option><option value="Stagiaire">Stagiaire</option><option value="Superviseur">Superviseur</option><option value="Apprenant">Apprenant</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Statut</label>
+                <select class="filter-select" id="statusFilter">
+                    <option value="all">Tous</option><option value="Actif">Actif</option><option value="Inactif">Inactif</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="usersTable">
+                <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Inscription</th><th>Actions</th></tr></thead>
+                <tbody id="usersBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../apprenant/dashboard.html"><i class="fas fa-user"></i> Apprenant</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+        </div>
+    </div>
+</main>
+
+<script>
+    // ---------- TOAST ----------
+    function showToast(msg, type='info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        let icon = 'info-circle';
+        if (type==='success') icon='check-circle';
+        else if (type==='error') icon='times-circle';
+        else if (type==='warning') icon='exclamation-triangle';
+        toast.innerHTML = `<i class="fas fa-${icon}"></i><span class="message">${msg}</span><span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 3500);
+    }
+
+    // ---------- DONNÉES SIMULÉES ----------
+    let pendingRequests = [
+        { 
+            name: 'Sophie T.', email: 'sophie.t@email.com', type: 'Stagiaire', date: '14 Avr 2026',
+            firstname: 'Sophie', lastname: 'T.', niveau: 'Licence 3 IG', motivation: 'Stage académique de 3 mois.',
+            macTel: 'AA:BB:CC:DD:EE:01', macPc: 'AA:BB:CC:DD:EE:02'
+        },
+        { 
+            name: 'Marc L.', email: 'marc.l@email.com', type: 'Apprenant', date: '13 Avr 2026',
+            firstname: 'Marc', lastname: 'L.', formation: 'Justus - Développement Web',
+            macTel: 'FF:EE:DD:CC:BB:AA', macPc: ''
+        }
+    ];
+
+    let users = [
+        { name: 'Jean Dupont', email: 'jean.dupont@emes.bj', role: 'Stagiaire', status: 'Actif', date: '8 Avr 2026' },
+        { name: 'Marie Koné', email: 'marie.k@emes.bj', role: 'Apprenant', status: 'Actif', date: '5 Avr 2026' },
+        { name: 'Paul Akakpo', email: 'paul.a@emes.bj', role: 'Stagiaire', status: 'Actif', date: '1 Avr 2026' },
+        { name: 'Emmanuel Kossi', email: 'e.kossi@emes.bj', role: 'Superviseur', status: 'Actif', date: '15 Mar 2026' },
+        { name: 'Ancien Stagiaire', email: 'ancien@emes.bj', role: 'Stagiaire', status: 'Inactif', date: '1 Jan 2026' }
+    ];
+
+    // ---------- RENDU ----------
+    function renderPending() {
+        const tbody = document.getElementById('pendingBody');
+        document.getElementById('pendingCount').textContent = pendingRequests.length;
+        if (pendingRequests.length===0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:2rem;">Aucune demande en attente</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = pendingRequests.map((req,i)=>`
+            <tr>
+                <td><strong>${req.name}</strong></td><td>${req.email}</td><td>${req.type}</td><td>${req.date}</td>
+                <td>
+                    <button class="btn-icon-sm detail" data-action="detailRequest" data-index="${i}"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon-sm validate" data-action="validate" data-index="${i}"><i class="fas fa-check"></i></button>
+                    <button class="btn-icon-sm reject" data-action="reject" data-index="${i}"><i class="fas fa-times"></i></button>
+                </td>
+            </tr>`).join('');
+    }
+
+    function renderUsers(filtered=null) {
+        const tbody = document.getElementById('usersBody');
+        const data = filtered || users;
+        if (data.length===0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem;">Aucun utilisateur</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = data.map((user,idx)=>{
+            const originalIndex = users.indexOf(user);
+            return `
+            <tr>
+                <td><strong>${user.name}</strong></td><td>${user.email}</td><td>${user.role}</td>
+                <td><span class="badge-status ${user.status==='Actif'?'status-actif':'status-inactif'}"><i class="fas fa-circle"></i> ${user.status}</span></td>
+                <td>${user.date}</td>
+                <td>
+                    <a href="detail-utilisateur.html?id=${originalIndex}" class="btn-icon-sm detail" title="Voir détails"><i class="fas fa-eye"></i></a>
+                    <button class="btn-icon-sm edit" data-action="edit" data-index="${originalIndex}"><i class="fas fa-edit"></i></button>
+                    ${user.status==='Inactif' 
+                        ? `<button class="btn-icon-sm reactivate" data-action="reactivate" data-index="${originalIndex}"><i class="fas fa-undo-alt"></i></button>`
+                        : `<button class="btn-icon-sm delete" data-action="delete" data-index="${originalIndex}"><i class="fas fa-ban"></i></button>`}
+                </td>
+            </tr>`}).join('');
+    }
+
+    function filterUsers() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const role = document.getElementById('roleFilter').value;
+        const status = document.getElementById('statusFilter').value;
+        const filtered = users.filter(u => 
+            (u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search)) &&
+            (role==='all' || u.role===role) &&
+            (status==='all' || u.status===status)
+        );
+        renderUsers(filtered);
+    }
+
+    // ---------- ACTIONS ----------
+    function handleAction(e) {
+        const btn = e.target.closest('.btn-icon-sm');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const index = btn.dataset.index;
+
+        if (action==='validate') {
+            const req = pendingRequests.splice(index,1)[0];
+            users.push({
+                name: req.name, email: req.email, role: req.type, status: 'Actif',
+                date: new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'})
+            });
+            showToast(`${req.name} validé(e)`, 'success');
+            renderPending(); filterUsers();
+        } 
+        else if (action==='reject') {
+            const req = pendingRequests.splice(index,1)[0];
+            showToast(`${req.name} rejeté(e)`, 'error');
+            renderPending();
+        }
+        else if (action==='detailRequest') {
+            const req = pendingRequests[index];
+            let content = `
+                <div class="form-group"><label>Nom complet</label><input disabled value="${req.name}"></div>
+                <div class="form-group"><label>Email</label><input disabled value="${req.email}"></div>
+                <div class="form-group"><label>Type</label><input disabled value="${req.type}"></div>
+                <div class="form-group"><label>Date</label><input disabled value="${req.date}"></div>
+            `;
+            if (req.type==='Stagiaire') {
+                content += `
+                    <div class="form-group"><label>Niveau</label><input disabled value="${req.niveau || 'Non précisé'}"></div>
+                    <div class="form-group"><label>Motivation</label><textarea disabled rows="2">${req.motivation || ''}</textarea></div>
+                `;
+            } else {
+                content += `<div class="form-group"><label>Formation</label><input disabled value="${req.formation || 'Justus'}"></div>`;
+            }
+            content += `
+                <div class="form-group"><label>Adresse MAC Téléphone</label><div class="mac-display">${req.macTel || '—'}</div></div>
+                <div class="form-group"><label>Adresse MAC PC</label><div class="mac-display">${req.macPc || '—'}</div></div>
+            `;
+            document.getElementById('detailModalContent').innerHTML = content;
+            document.getElementById('detailRequestModal').style.display = 'flex';
+        }
+        else if (action==='edit') {
+            const user = users[index];
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editName').value = user.name;
+            document.getElementById('editEmail').value = user.email;
+            document.getElementById('editRoleDisplay').value = user.role;
+            document.getElementById('editStatus').value = user.status;
+            document.getElementById('editUserModal').style.display = 'flex';
+        }
+        else if (action==='delete') {
+            const user = users[index];
+            user.status = 'Inactif';
+            showToast(`${user.name} désactivé(e)`, 'warning');
+            filterUsers();
+        }
+        else if (action==='reactivate') {
+            const user = users[index];
+            user.status = 'Actif';
+            showToast(`${user.name} réactivé(e)`, 'success');
+            filterUsers();
+        }
+    }
+
+    // Sauvegarde édition
+    document.getElementById('editUserForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const index = document.getElementById('editIndex').value;
+        const user = users[index];
+        user.email = document.getElementById('editEmail').value;
+        user.status = document.getElementById('editStatus').value;
+        closeEditModal();
+        filterUsers();
+        showToast('Utilisateur modifié', 'success');
+    });
+
+    // Nouveau superviseur
+    document.getElementById('newSupervisorForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const name = document.getElementById('supName').value + (document.getElementById('supFirstname').value ? ' ' + document.getElementById('supFirstname').value : '');
+        const email = document.getElementById('supEmail').value;
+        users.push({ name, email, role: 'Superviseur', status: 'Actif', date: new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'}) });
+        closeNewSupervisorModal();
+        filterUsers();
+        showToast(`${name} créé(e)`, 'success');
+        this.reset();
+    });
+
+    window.closeDetailModal = () => document.getElementById('detailRequestModal').style.display='none';
+    window.closeEditModal = () => document.getElementById('editUserModal').style.display='none';
+    window.closeNewSupervisorModal = () => document.getElementById('newSupervisorModal').style.display='none';
+
+    document.getElementById('newSupervisorBtn').addEventListener('click', ()=> document.getElementById('newSupervisorModal').style.display='flex');
+    document.addEventListener('click', handleAction);
+    document.getElementById('searchInput').addEventListener('input', filterUsers);
+    document.getElementById('roleFilter').addEventListener('change', filterUsers);
+    document.getElementById('statusFilter').addEventListener('change', filterUsers);
+
+    // Init
+    renderPending();
+    filterUsers();
+
+    // Navigation fluide (identique)
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) { window.location.href = url; }
+        }
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http')|| href.startsWith('//')|| href.startsWith('#')) return;
+            if (e.ctrlKey||e.metaKey) return;
+            if (link.closest('.btn-icon-sm')||link.closest('.btn-primary')) return;
+            if (href.includes('admin/')||href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({url:newUrl},'',newUrl);
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

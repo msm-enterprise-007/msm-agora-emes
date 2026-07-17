@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Admin - Tableau de bord</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        /* Cards */
+        .card {
+            background: white; border-radius: var(--radius-card); padding: 1.75rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;
+        }
+        .card-header h3 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; }
+        .badge {
+            background: var(--gray-100); padding: 0.3rem 0.9rem; border-radius: 40px;
+            font-size: 0.8rem; font-weight: 500; color: var(--gray-600);
+        }
+
+        /* Tableau radar */
+        .presence-table { width: 100%; border-collapse: collapse; }
+        .presence-table th { text-align: left; padding: 0.8rem 0.5rem; color: var(--gray-600); font-weight: 500; border-bottom: 1px solid var(--gray-200); }
+        .presence-table td { padding: 1rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.8rem;
+            border-radius: 40px; font-size: 0.8rem; font-weight: 500;
+        }
+        .status-ponctuel { background: #e6f7e6; color: #0f6e3f; }
+        .status-retard { background: #fef3c7; color: #b45309; }
+
+        .btn-icon-sm {
+            background: transparent; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 10px; display: flex;
+            align-items: center; justify-content: center; color: var(--gray-600);
+            cursor: pointer; transition: all 0.15s;
+        }
+        .btn-icon-sm:hover { background: var(--primary); border-color: var(--primary); color: white; }
+
+        .btn-outline {
+            background: transparent; border: 1.5px solid var(--gray-200); padding: 0.5rem 1.2rem;
+            border-radius: 30px; font-size: 0.9rem; font-weight: 500; color: var(--gray-800);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        /* Alertes cliquables */
+        .alert-item {
+            display: flex; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--gray-100);
+            cursor: pointer; transition: background 0.15s;
+        }
+        .alert-item:hover { background: var(--gray-50); }
+        .alert-icon { margin-right: 1rem; width: 24px; text-align: center; }
+        .alert-content { flex: 1; }
+        .alert-title { font-weight: 500; margin-bottom: 0.2rem; }
+        .alert-desc { font-size: 0.8rem; color: var(--gray-600); }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            background: white; border-radius: 14px; padding: 1rem 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 4px 10px -4px rgba(0,0,0,0.05);
+            display: flex; align-items: center; gap: 12px;
+            border-left: 5px solid; animation: slideIn 0.3s ease-out;
+            min-width: 300px; max-width: 400px;
+        }
+        .toast.success { border-left-color: var(--success); }
+        .toast.warning { border-left-color: var(--warning); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.info { border-left-color: var(--info); }
+        .toast i { font-size: 1.2rem; }
+        .toast .message { flex: 1; font-weight: 500; }
+        .toast .close-btn { color: var(--gray-600); cursor: pointer; }
+
+        @keyframes slideIn {
+            0% { transform: translateX(100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Simulation bar */
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600); flex-wrap: wrap; gap: 1rem;
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Conteneur de toasts -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="#" class="nav-item active">
+            <i class="fas fa-chart-pie"></i>
+            <span>Tableau de bord</span>
+        </a>
+        <a href="utilisateurs.html" class="nav-item">
+            <i class="fas fa-users"></i>
+            <span>Utilisateurs</span>
+        </a>
+        <a href="gestion-taches.html" class="nav-item">
+            <i class="fas fa-tasks"></i>
+            <span>Gestion des tâches</span>
+        </a>
+        <a href="formations.html" class="nav-item">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Formations</span>
+        </a>
+        <a href="notes-formations.html" class="nav-item">
+            <i class="fas fa-pen"></i>
+            <span>Notes & Évaluations</span>
+        </a>
+        <a href="configuration.html" class="nav-item">
+            <i class="fas fa-cog"></i>
+            <span>Configuration</span>
+        </a>
+        <a href="journal-audit.html" class="nav-item">
+            <i class="fas fa-history"></i>
+            <span>Journal d'audit</span>
+        </a>
+        <a href="rapports-presence.html" class="nav-item">
+            <i class="fas fa-file-export"></i>
+            <span>Rapports</span>
+        </a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">DE</div>
+            <div class="user-details">
+                <div class="user-name">Dr. Emery</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Déconnexion</span>
+        </a>
+    </div>
+</div>
+
+<!-- ========== CONTENU PRINCIPAL ========== -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Vue radar des présences</h1>
+            <p>Personnes actuellement dans les locaux</p>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-globe"></i>
+            <span>Accès distant (Admin)</span>
+            <i class="fas fa-shield-alt" style="color: var(--primary); margin-left: 8px;"></i>
+        </div>
+    </div>
+
+    <!-- Carte Présences en direct -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-check"></i> Qui est là ?</h3>
+            <span class="badge">Mise à jour en direct</span>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="presence-table">
+                <thead>
+                    <tr><th>Nom</th><th>Rôle</th><th>Heure d'arrivée</th><th>Statut</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>EDJA Roland</strong></td>
+                        <td>Stagiaire Licence 3 Sécurité Informatique</td>
+                        <td>08:32</td>
+                        <td><span class="status-badge status-ponctuel"><i class="fas fa-check-circle"></i> Ponctuel</span></td>
+                        <td>
+                            <button class="btn-icon-sm" onclick="showToast('Ordre de sortie accordé pour Jean Dupont', 'success')" title="Ordre de sortie"><i class="fas fa-door-open"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>HOUEGLO Justus</strong></td>
+                        <td>Apprenant</td>
+                        <td>08:45</td>
+                        <td><span class="status-badge status-retard"><i class="fas fa-clock"></i> Retard 15min</span></td>
+                        <td>
+                            <button class="btn-icon-sm" onclick="showToast('Ordre de sortie accordé pour Marie Koné', 'success')" title="Ordre de sortie"><i class="fas fa-door-open"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>ADEFOULOU Phanouël Mahutin</strong></td>
+                        <td>Stagiaire Licence 2 IA</td>
+                        <td>08:28</td>
+                        <td><span class="status-badge status-ponctuel"><i class="fas fa-check-circle"></i> Ponctuel</span></td>
+                        <td>
+                            <button class="btn-icon-sm" onclick="showToast('Ordre de sortie accordé pour Paul Akakpo', 'success')" title="Ordre de sortie"><i class="fas fa-door-open"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top: 1.5rem;">
+            <a href="utilisateurs.html" class="btn-outline"><i class="fas fa-users"></i> Voir tous les utilisateurs</a>
+        </div>
+    </div>
+
+    <!-- Alertes récentes (corrigées selon la hiérarchie) -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-bell"></i> Alertes récentes</h3>
+            <span class="badge">Cliquez pour traiter</span>
+        </div>
+        <div>
+            <!-- Stagiaires -->
+            <div class="alert-item" onclick="window.location.href='utilisateurs.html?validation=1'">
+                <div class="alert-icon"><i class="fas fa-user-plus" style="color: var(--info);"></i></div>
+                <div class="alert-content">
+                    <div class="alert-title">Nouvelle demande d'inscription stagiaire</div>
+                    <div class="alert-desc">Marino Aidomoan. – en attente de validation</div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="alert-item" onclick="window.location.href='gestion-taches.html?rapport=1'">
+                <div class="alert-icon"><i class="fas fa-file-upload" style="color: var(--warning);"></i></div>
+                <div class="alert-content">
+                    <div class="alert-title">Rapport de tâche soumis</div>
+                    <div class="alert-desc">OKE DOUDOUAN Inès (Stagiaire) – "Documentation API"</div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="alert-item" onclick="window.location.href='utilisateurs.html?presence=1'">
+                <div class="alert-icon"><i class="fas fa-sign-out-alt" style="color: var(--danger);"></i></div>
+                <div class="alert-content">
+                    <div class="alert-title">Départ anticipé non justifié</div>
+                    <div class="alert-desc">EDJA Roland (Stagiaire) – aujourd'hui 14:00</div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        
+            <!-- Superviseurs -->
+            <div class="alert-item" onclick="window.location.href='notes-formations.html?validation=1'">
+                <div class="alert-icon"><i class="fas fa-clipboard-list" style="color: var(--primary);"></i></div>
+                <div class="alert-content">
+                    <div class="alert-title">Notes à valider</div>
+                    <div class="alert-desc">Superviseur KASSA Célia – Formation Aissan</div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="alert-item" onclick="window.location.href='gestion-taches.html?superviseur=1'">
+                <div class="alert-icon"><i class="fas fa-chart-line" style="color: var(--success);"></i></div>
+                <div class="alert-content">
+                    <div class="alert-title">Rapport d'avancement formation</div>
+                    <div class="alert-desc">Superviseur KASSA Célia – bilan hebdomadaire</div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simulation bar -->
+    <div class="simulation-bar">
+        <!-- <span><i class="fas fa-flask"></i> Simulation des rôles</span> -->
+        <div class="role-links">
+            <!-- <a href="../admin/dashboard.html"><i class="fas fa-user-shield"></i> Admin</a> -->
+            <!-- <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../apprenant/dashboard.html"><i class="fas fa-user"></i> Apprenant</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a> -->
+        </div>
+    </div>
+</main>
+
+<!-- ========== SCRIPT DE NOTIFICATIONS TOAST & NAVIGATION FLUIDE ========== -->
+<script>
+    // ---------- Toast Notifications ----------
+    function showToast(message, type = 'info', duration = 4000) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+
+        let icon = 'info-circle';
+        if (type === 'success') icon = 'check-circle';
+        else if (type === 'warning') icon = 'exclamation-triangle';
+        else if (type === 'error') icon = 'times-circle';
+
+        toast.innerHTML = `
+            <i class="fas fa-${icon}"></i>
+            <span class="message">${message}</span>
+            <span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>
+        `;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.transition = 'opacity 0.3s';
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    }
+
+    // Remplacer les alert() existantes par showToast (déjà fait dans les onclick)
+
+    // ---------- Navigation fluide (identique) ----------
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) {
+                window.location.href = url;
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http') || href.startsWith('//') || href.startsWith('#')) return;
+            if (e.ctrlKey || e.metaKey) return;
+
+            // Empêcher la navigation fluide si c'est un lien d'alerte (qui a déjà un onclick)
+            if (link.closest('.alert-item')) return;
+
+            if (href.includes('admin/') || href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({ url: newUrl }, '', newUrl);
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

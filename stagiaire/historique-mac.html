@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Stagiaire - Historique MAC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main */
+        .main { flex: 1; margin-left: 280px; padding: 2rem 2.5rem; width: calc(100% - 280px); }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card {
+            background: white; border-radius: 16px; padding: 1.25rem; border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 1rem;
+        }
+        .stat-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .stat-content h4 { font-size: 0.85rem; color: var(--gray-600); font-weight: 500; }
+        .stat-content .stat-value { font-size: 1.8rem; font-weight: 700; }
+
+        /* Appareils cards */
+        .devices-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .device-card {
+            background: white; border-radius: var(--radius-card); padding: 1.5rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .device-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .device-name { display: flex; align-items: center; gap: 0.75rem; }
+        .device-icon {
+            width: 44px; height: 44px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+        }
+        .device-icon.phone { background: #e0f2fe; color: #0369a1; }
+        .device-icon.laptop { background: #f3e8ff; color: #6b21a8; }
+        .device-label { font-weight: 600; font-size: 1rem; }
+        .device-type { font-size: 0.8rem; color: var(--gray-600); }
+        .badge-active {
+            background: #dcfce7; color: #15803d; padding: 0.25rem 0.75rem;
+            border-radius: 40px; font-size: 0.75rem; font-weight: 600;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+        .badge-active::before { content: ''; width: 7px; height: 7px; background: #15803d; border-radius: 50%; display: inline-block; }
+        .mac-current {
+            background: var(--gray-50); border-radius: 12px; padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem; border: 1px solid var(--gray-200);
+        }
+        .mac-label { font-size: 0.75rem; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+        .mac-address {
+            font-family: 'Courier New', monospace; font-size: 0.95rem; font-weight: 600;
+            color: var(--primary); letter-spacing: 0.05em;
+        }
+        .mac-meta { font-size: 0.78rem; color: var(--gray-600); margin-top: 0.2rem; }
+        .randomization-badge {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;
+            padding: 0.25rem 0.75rem; border-radius: 40px; font-size: 0.75rem; font-weight: 500;
+        }
+        .reassoc-count {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+            padding: 0.25rem 0.75rem; border-radius: 40px; font-size: 0.75rem; font-weight: 500;
+            margin-left: 0.5rem;
+        }
+        .device-footer { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+
+        /* Tableau historique */
+        .section-title {
+            font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .section-title i { color: var(--primary-light); }
+        .table-container {
+            background: white; border-radius: var(--radius-card); padding: 1.5rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th { text-align: left; padding: 0.8rem 0.75rem; color: var(--gray-600); font-weight: 500; border-bottom: 1px solid var(--gray-200); }
+        td { padding: 0.9rem 0.75rem; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+
+        .mac-chip {
+            font-family: 'Courier New', monospace; font-size: 0.82rem; font-weight: 600;
+            padding: 0.2rem 0.6rem; border-radius: 6px; display: inline-block;
+        }
+        .mac-old { background: #fee2e2; color: #b91c1c; text-decoration: line-through; }
+        .mac-new { background: #dcfce7; color: #15803d; }
+        .mac-arrow { color: var(--gray-600); margin: 0 0.4rem; font-size: 0.8rem; }
+
+        .badge-method {
+            display: inline-block; padding: 0.2rem 0.6rem; border-radius: 40px;
+            font-size: 0.7rem; font-weight: 500;
+        }
+        .method-auto { background: #e0f2fe; color: #0369a1; }
+        .method-manual { background: #f3e8ff; color: #6b21a8; }
+
+        .badge-device {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            padding: 0.2rem 0.6rem; border-radius: 40px; font-size: 0.75rem; font-weight: 500;
+            background: var(--gray-100); color: var(--gray-800);
+        }
+
+        .filter-bar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+            background: white; padding: 1rem 1.5rem; border-radius: 16px;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .filter-select, .filter-input {
+            padding: 0.5rem 1rem; border: 1px solid var(--gray-200); border-radius: 30px;
+            font-size: 0.85rem; background: white; font-family: 'Inter', sans-serif;
+        }
+        .btn-outline {
+            background: white; border: 1.5px solid var(--gray-200); padding: 0.5rem 1.2rem;
+            border-radius: 30px; font-size: 0.9rem; font-weight: 500; color: var(--gray-800); cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+
+        /* Info box */
+        .info-box {
+            background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px;
+            padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+            display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.88rem; color: #1e40af;
+        }
+        .info-box i { margin-top: 0.1rem; flex-shrink: 0; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+            .stats-grid, .devices-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="mes-taches.html" class="nav-item"><i class="fas fa-tasks"></i><span>Mes tâches</span></a>
+        <a href="presences.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>Mes présences</span></a>
+        <a href="#" class="nav-item active"><i class="fas fa-wifi"></i><span>Mes appareils</span></a>
+        <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">ER</div>
+            <div class="user-details">
+                <div class="user-name">EDJA Roland</div>
+                <div class="user-role">Stagiaire</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<!-- Main -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Mes appareils & Historique MAC</h1>
+            <p>Suivi des adresses MAC et réassociations automatiques</p>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-wifi"></i><span>Réseau local EMES</span>
+            <i class="fas fa-lock" style="color: var(--success); margin-left: 8px;"></i>
+        </div>
+    </div>
+
+    <!-- Info box -->
+    <div class="info-box">
+        <i class="fas fa-info-circle"></i>
+        <span>
+            Votre appareil mobile génère automatiquement de nouvelles adresses MAC aléatoires à chaque reconnexion (randomisation MAC). Le moteur MAC dynamique d'AGOR@-EMES détecte et réassocie automatiquement ces nouvelles adresses à votre session — aucune action de votre part n'est requise.
+        </span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#e0f2fe;"><i class="fas fa-mobile-alt" style="color:#0369a1;"></i></div>
+            <div class="stat-content"><h4>Appareils enregistrés</h4><div class="stat-value">2</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fff7ed;"><i class="fas fa-random" style="color:#c2410c;"></i></div>
+            <div class="stat-content"><h4>Réassociations MAC</h4><div class="stat-value">7</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7;"><i class="fas fa-check-circle" style="color:#15803d;"></i></div>
+            <div class="stat-content"><h4>Détections automatiques</h4><div class="stat-value">7</div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f3e8ff;"><i class="fas fa-history" style="color:#6b21a8;"></i></div>
+            <div class="stat-content"><h4>Adresses MAC archivées</h4><div class="stat-value">9</div></div>
+        </div>
+    </div>
+
+    <!-- Appareils enregistrés -->
+    <div class="section-title"><i class="fas fa-laptop-mobile"></i> Appareils enregistrés</div>
+    <div class="devices-grid">
+
+        <!-- Appareil 1 : Téléphone -->
+        <div class="device-card">
+            <div class="device-card-header">
+                <div class="device-name">
+                    <div class="device-icon phone"><i class="fas fa-mobile-alt"></i></div>
+                    <div>
+                        <div class="device-label">iPhone 14 Pro</div>
+                        <div class="device-type">iOS 16.5 — Téléphone</div>
+                    </div>
+                </div>
+                <span class="badge-active">Actif</span>
+            </div>
+            <div class="mac-current">
+                <div class="mac-label">Adresse MAC courante</div>
+                <div class="mac-address">DD:EE:FF:44:55:66</div>
+                <div class="mac-meta">Détectée le 16 Avr 2026 à 10h32 · Source : ARP + SNMP</div>
+            </div>
+            <div class="device-footer">
+                <span class="randomization-badge"><i class="fas fa-random"></i> Randomisation MAC activée</span>
+                <span class="reassoc-count"><i class="fas fa-sync-alt"></i> 5 réassociations</span>
+            </div>
+        </div>
+
+        <!-- Appareil 2 : PC -->
+        <div class="device-card">
+            <div class="device-card-header">
+                <div class="device-name">
+                    <div class="device-icon laptop"><i class="fas fa-laptop"></i></div>
+                    <div>
+                        <div class="device-label">PC Portable Ubuntu</div>
+                        <div class="device-type">Linux 22.04 — Ordinateur</div>
+                    </div>
+                </div>
+                <span class="badge-active">Actif</span>
+            </div>
+            <div class="mac-current">
+                <div class="mac-label">Adresse MAC courante</div>
+                <div class="mac-address">A0:B1:C2:D3:E4:F5</div>
+                <div class="mac-meta">Détectée le 16 Avr 2026 à 08h15 · Source : ARP</div>
+            </div>
+            <div class="device-footer">
+                <span style="background:#dcfce7; color:#15803d; padding:0.25rem 0.75rem; border-radius:40px; font-size:0.75rem; font-weight:500; display:inline-flex; align-items:center; gap:0.4rem;">
+                    <i class="fas fa-shield-alt"></i> Adresse MAC fixe
+                </span>
+                <span class="reassoc-count"><i class="fas fa-sync-alt"></i> 2 réassociations</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filtres -->
+    <div class="filter-bar">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+            <i class="fas fa-search" style="color:var(--gray-600);"></i>
+            <input type="text" class="filter-input" id="searchInput" placeholder="Rechercher une MAC...">
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label style="font-size:0.85rem; color:var(--gray-600);">Appareil</label>
+            <select class="filter-select" id="deviceFilter">
+                <option value="all">Tous</option>
+                <option value="phone">iPhone 14 Pro</option>
+                <option value="laptop">PC Portable</option>
+            </select>
+        </div>
+        <div style="margin-left:auto;">
+            <button class="btn-outline" id="refreshBtn"><i class="fas fa-sync-alt"></i> Actualiser</button>
+        </div>
+    </div>
+
+    <!-- Tableau historique MAC -->
+    <div class="section-title"><i class="fas fa-history"></i> Historique des changements d'adresse MAC</div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date / Heure</th>
+                    <th>Appareil</th>
+                    <th>Ancienne MAC</th>
+                    <th></th>
+                    <th>Nouvelle MAC</th>
+                    <th>Méthode</th>
+                    <th>Source détection</th>
+                </tr>
+            </thead>
+            <tbody id="macHistoryBody"></tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+const macHistory = [
+    { datetime: '2026-04-16 10:32', device: 'phone', deviceLabel: 'iPhone 14 Pro', oldMac: 'BB:CC:DD:33:44:55', newMac: 'DD:EE:FF:44:55:66', method: 'auto', source: 'ARP + SNMP' },
+    { datetime: '2026-04-15 09:10', device: 'phone', deviceLabel: 'iPhone 14 Pro', oldMac: 'AA:BB:CC:11:22:33', newMac: 'BB:CC:DD:33:44:55', method: 'auto', source: 'SNMP' },
+    { datetime: '2026-04-14 08:45', device: 'phone', deviceLabel: 'iPhone 14 Pro', oldMac: '99:AA:BB:00:11:22', newMac: 'AA:BB:CC:11:22:33', method: 'auto', source: 'ARP + SNMP' },
+    { datetime: '2026-04-12 14:20', device: 'phone', deviceLabel: 'iPhone 14 Pro', oldMac: '77:88:99:EE:FF:00', newMac: '99:AA:BB:00:11:22', method: 'auto', source: 'ARP' },
+    { datetime: '2026-04-10 08:05', device: 'phone', deviceLabel: 'iPhone 14 Pro', oldMac: '55:66:77:CC:DD:EE', newMac: '77:88:99:EE:FF:00', method: 'auto', source: 'SNMP' },
+    { datetime: '2026-04-09 11:15', device: 'laptop', deviceLabel: 'PC Portable Ubuntu', oldMac: 'A0:B1:C2:D3:E4:00', newMac: 'A0:B1:C2:D3:E4:F5', method: 'auto', source: 'ARP' },
+    { datetime: '2026-04-07 08:30', device: 'laptop', deviceLabel: 'PC Portable Ubuntu', oldMac: 'A0:B1:C2:D3:00:00', newMac: 'A0:B1:C2:D3:E4:00', method: 'auto', source: 'ARP' },
+];
+
+function renderTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const deviceFilter = document.getElementById('deviceFilter').value;
+
+    const filtered = macHistory.filter(h => {
+        if (deviceFilter !== 'all' && h.device !== deviceFilter) return false;
+        if (search && !h.oldMac.toLowerCase().includes(search) && !h.newMac.toLowerCase().includes(search)) return false;
+        return true;
+    });
+
+    const tbody = document.getElementById('macHistoryBody');
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:2rem; color:var(--gray-600);">Aucun changement trouvé</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(h => `
+        <tr>
+            <td style="white-space:nowrap; color:var(--gray-600); font-size:0.82rem;">${h.datetime.replace(' ', '<br>')}</td>
+            <td>
+                <span class="badge-device">
+                    <i class="fas fa-${h.device === 'phone' ? 'mobile-alt' : 'laptop'}"></i>
+                    ${h.deviceLabel}
+                </span>
+            </td>
+            <td><span class="mac-chip mac-old">${h.oldMac}</span></td>
+            <td style="text-align:center;"><i class="fas fa-arrow-right" style="color:var(--gray-600);"></i></td>
+            <td><span class="mac-chip mac-new">${h.newMac}</span></td>
+            <td>
+                <span class="badge-method ${h.method === 'auto' ? 'method-auto' : 'method-manual'}">
+                    <i class="fas fa-${h.method === 'auto' ? 'robot' : 'hand-paper'}"></i>
+                    ${h.method === 'auto' ? 'Automatique' : 'Manuel'}
+                </span>
+            </td>
+            <td style="color:var(--gray-600); font-size:0.82rem;">${h.source}</td>
+        </tr>
+    `).join('');
+}
+
+document.getElementById('searchInput').addEventListener('input', renderTable);
+document.getElementById('deviceFilter').addEventListener('change', renderTable);
+document.getElementById('refreshBtn').addEventListener('click', renderTable);
+
+renderTable();
+</script>
+</body>
+</html>

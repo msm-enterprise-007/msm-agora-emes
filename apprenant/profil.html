@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Apprenant - Profil</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        .btn-primary {
+            background: var(--primary); border: none; padding: 0.6rem 1.5rem; border-radius: 30px;
+            font-size: 0.9rem; font-weight: 500; color: white; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            box-shadow: 0 4px 8px rgba(30,58,138,0.1);
+        }
+
+        /* Cards */
+        .card {
+            background: white; border-radius: var(--radius-card); padding: 1.75rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;
+        }
+        .card-header h3 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; }
+
+        .info-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.4rem; color: var(--gray-600);
+        }
+        .form-control {
+            width: 100%; padding: 0.8rem 1rem; border: 1.5px solid var(--gray-200);
+            border-radius: 14px; font-size: 0.95rem; font-family: 'Inter', sans-serif;
+            background: white; color: var(--gray-800);
+        }
+        .form-control:disabled {
+            background: var(--gray-50); color: var(--gray-600);
+        }
+
+        /* Appareils */
+        .device-list { margin-top: 0.5rem; }
+        .device-item {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem;
+            background: var(--gray-50); border-radius: 14px; margin-bottom: 0.75rem;
+            border: 1px solid var(--gray-200);
+        }
+        .device-icon {
+            width: 40px; height: 40px; background: white; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; color: var(--primary);
+            font-size: 1.2rem; border: 1px solid var(--gray-200);
+        }
+        .device-info { flex: 1; }
+        .device-name { font-weight: 600; margin-bottom: 0.2rem; }
+        .device-mac {
+            font-size: 0.8rem; color: var(--gray-600); font-family: monospace;
+        }
+        .device-actions { display: flex; gap: 0.5rem; }
+        .btn-icon-sm {
+            background: transparent; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 10px; display: flex;
+            align-items: center; justify-content: center; color: var(--gray-600);
+            cursor: pointer; transition: all 0.15s;
+        }
+        .btn-icon-sm:hover { background: var(--danger); border-color: var(--danger); color: white; }
+
+        .add-device-btn {
+            display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem;
+            background: white; border: 1.5px dashed var(--gray-300); border-radius: 14px;
+            color: var(--gray-600); font-weight: 500; font-size: 0.9rem; cursor: pointer;
+            margin-top: 0.5rem; transition: all 0.15s;
+        }
+        .add-device-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .mac-instruction {
+            background: #e6f0ff; border-radius: 16px; padding: 1rem 1.25rem;
+            margin-top: 1.5rem; border-left: 4px solid var(--primary);
+            display: flex; gap: 1rem; align-items: flex-start;
+        }
+        .mac-instruction i { color: var(--primary); font-size: 1.3rem; }
+        .mac-instruction p { font-size: 0.9rem; color: var(--gray-800); }
+        .mac-instruction ul { margin-top: 0.5rem; padding-left: 1.2rem; font-size: 0.85rem; color: var(--gray-600); }
+
+        /* Modale */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .modal-card {
+            background: white; border-radius: 24px; width: 500px; max-width: 95%;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        .modal-header {
+            padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 600; }
+        .modal-close { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--gray-600); }
+        .modal-body { padding: 1.75rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.4rem; }
+        select, textarea {
+            width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--gray-200);
+            border-radius: 14px; font-size: 0.9rem; font-family: 'Inter', sans-serif;
+        }
+        .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; }
+        .btn-outline {
+            background: white; border: 1.5px solid var(--gray-200); padding: 0.6rem 1.5rem;
+            border-radius: 30px; font-size: 0.9rem; font-weight: 500; color: var(--gray-800); cursor: pointer;
+        }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; border-radius: 14px; padding: 1rem 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 12px; border-left: 5px solid; }
+        .toast.success { border-left-color: var(--success); }
+
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600);
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+            .info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="releve-notes.html" class="nav-item"><i class="fas fa-star"></i><span>Relevé de notes</span></a>
+        <a href="documents.html" class="nav-item"><i class="fas fa-file-alt"></i><span>Documents</span></a>
+        <a href="#" class="nav-item active"><i class="fas fa-id-card"></i><span>Mon profil</span></a>
+        <a href="autoriser-pc.html" class="nav-item"><i class="fas fa-desktop"></i><span>Autoriser un PC</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">MK</div>
+            <div class="user-details">
+                <div class="user-name">Marie Koné</div>
+                <div class="user-role">Apprenante</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<!-- ========== CONTENU PRINCIPAL ========== -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Mon profil</h1>
+            <p>Gérez vos informations personnelles et vos appareils</p>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-globe"></i><span>Réseau EMES local</span>
+            <i class="fas fa-circle-check" style="color: var(--success);"></i>
+        </div>
+    </div>
+
+    <!-- Informations personnelles -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-circle"></i> Informations personnelles</h3>
+        </div>
+        <form id="profileForm" onsubmit="return false;">
+            <div class="info-grid">
+                <div class="form-group"><label>Nom complet</label><input class="form-control" value="Marie Koné" disabled></div>
+                <div class="form-group"><label>Email</label><input class="form-control" value="marie.kone@emes.bj" disabled></div>
+                <div class="form-group"><label>Rôle</label><input class="form-control" value="Apprenante" disabled></div>
+                <div class="form-group"><label>Formation</label><input class="form-control" value="Développement Web Full Stack" disabled></div>
+                <div class="form-group"><label>Superviseur</label><input class="form-control" value="Emmanuel Kossi" disabled></div>
+                <div class="form-group"><label>Date d'entrée</label><input class="form-control" value="5 Avril 2026" disabled></div>
+            </div>
+            <p style="font-size:0.8rem; color: var(--gray-600); margin-top:1rem;">
+                <i class="fas fa-info-circle"></i> Pour modifier vos informations, utilisez le bouton ci-dessous.
+            </p>
+            <div style="margin-top:1.5rem;">
+                <button class="btn-primary" id="requestChangeBtn" type="button"><i class="fas fa-paper-plane"></i> Demander une modification</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Appareils enregistrés -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-microchip"></i> Appareils enregistrés</h3>
+            <span class="badge" style="background: var(--gray-100); padding:0.3rem 0.9rem; border-radius:40px;">
+                <span id="deviceCount">2</span>/2 appareils
+            </span>
+        </div>
+        
+        <div id="deviceListContainer" class="device-list"></div>
+
+        <button id="addDeviceBtn" class="add-device-btn"><i class="fas fa-plus-circle"></i> Ajouter un appareil</button>
+
+        <div class="mac-instruction">
+            <i class="fas fa-shield-alt"></i>
+            <div>
+                <strong>Important : Adresse MAC aléatoire</strong>
+                <p>Pour que le pointage fonctionne, désactivez l'adresse Wi-Fi privée sur le réseau "EMES".</p>
+                <ul>
+                    <li><strong>iPhone/iPad :</strong> Réglages → Wi‑Fi → (i) → Désactiver "Adresse privée".</li>
+                    <li><strong>Android :</strong> Paramètres → Wi‑Fi → ⚙️ → "Type d'adresse MAC" → "Adresse MAC du téléphone".</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+            <button class="btn-primary" id="saveDevicesBtn"><i class="fas fa-save"></i> Enregistrer les modifications</button>
+        </div>
+    </div>
+
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../admin/dashboard.html"><i class="fas fa-user-shield"></i> Admin</a>
+            <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+        </div>
+    </div>
+</main>
+
+<!-- Modale Demande de modification -->
+<div class="modal-overlay" id="changeRequestModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit"></i> Demander une modification</h3>
+            <button class="modal-close" onclick="closeChangeRequestModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="changeRequestForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Type de modification</label>
+                    <select id="changeType" required>
+                        <option value="">Sélectionnez...</option>
+                        <option>Changement de nom</option>
+                        <option>Changement d'email</option>
+                        <option>Correction formation</option>
+                        <option>Autre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="changeMessage" rows="4" placeholder="Décrivez la modification souhaitée..." required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" onclick="closeChangeRequestModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Envoyer la demande</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- GESTION DES APPAREILS ----------
+    let devices = [
+        { id: 1, name: 'Téléphone portable', mac: 'AA:BB:CC:DD:EE:FF', type: 'tel', required: true },
+        { id: 2, name: 'PC portable', mac: '11:22:33:44:55:66', type: 'pc', required: false }
+    ];
+    const MAX_DEVICES = 2;
+
+    function renderDevices() {
+        const container = document.getElementById('deviceListContainer');
+        const countSpan = document.getElementById('deviceCount');
+        
+        if (devices.length === 0) {
+            container.innerHTML = '<p style="color: var(--gray-600); padding: 1rem; text-align: center;">Aucun appareil enregistré. Ajoutez votre téléphone (obligatoire).</p>';
+        } else {
+            container.innerHTML = devices.map(device => `
+                <div class="device-item" data-id="${device.id}">
+                    <div class="device-icon"><i class="fas fa-${device.type === 'tel' ? 'mobile-alt' : 'laptop'}"></i></div>
+                    <div class="device-info">
+                        <div class="device-name">${device.name} ${device.required ? '<span style="color: var(--danger); margin-left: 6px; font-size:0.7rem;">(Obligatoire)</span>' : ''}</div>
+                        <div class="device-mac">
+                            <input type="text" class="form-control" value="${device.mac}" 
+                                   placeholder="AA:BB:CC:DD:EE:FF" 
+                                   pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$"
+                                   style="padding:0.4rem 0.8rem; font-size:0.85rem; width:200px;"
+                                   onchange="updateMac(${device.id}, this.value)">
+                        </div>
+                    </div>
+                    <div class="device-actions">
+                        ${!device.required ? `<button class="btn-icon-sm" onclick="deleteDevice(${device.id})"><i class="fas fa-trash-alt"></i></button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        countSpan.textContent = devices.length;
+        const addBtn = document.getElementById('addDeviceBtn');
+        if (devices.length >= MAX_DEVICES) {
+            addBtn.style.opacity = '0.5';
+            addBtn.style.pointerEvents = 'none';
+        } else {
+            addBtn.style.opacity = '1';
+            addBtn.style.pointerEvents = 'auto';
+        }
+    }
+
+    window.updateMac = function(id, newMac) {
+        const device = devices.find(d => d.id === id);
+        if (device) device.mac = newMac;
+    };
+
+    window.deleteDevice = function(id) {
+        const device = devices.find(d => d.id === id);
+        if (device && !device.required) {
+            devices = devices.filter(d => d.id !== id);
+            renderDevices();
+        } else {
+            showToast("L'appareil obligatoire (téléphone) ne peut pas être supprimé.", 'error');
+        }
+    };
+
+    document.getElementById('addDeviceBtn').addEventListener('click', function() {
+        if (devices.length >= MAX_DEVICES) {
+            showToast("Vous avez atteint le nombre maximum d'appareils (2).", 'error');
+            return;
+        }
+        const hasPhone = devices.some(d => d.type === 'tel');
+        let newType = hasPhone ? 'pc' : 'tel';
+        let newName = newType === 'tel' ? 'Téléphone portable' : 'PC portable';
+        let required = newType === 'tel';
+        const newId = Date.now();
+        devices.push({ id: newId, name: newName, mac: '', type: newType, required: required });
+        renderDevices();
+    });
+
+    document.getElementById('saveDevicesBtn').addEventListener('click', function() {
+        const phone = devices.find(d => d.type === 'tel');
+        if (!phone) { showToast("Le téléphone portable est obligatoire.", 'error'); return; }
+        const macRegex = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
+        if (!macRegex.test(phone.mac)) { showToast("Adresse MAC du téléphone invalide.", 'error'); return; }
+        for (let d of devices) {
+            if (d.mac && !macRegex.test(d.mac)) { showToast(`Adresse MAC de "${d.name}" invalide.`, 'error'); return; }
+        }
+        showToast("Appareils enregistrés avec succès.", 'success');
+    });
+
+    // ---------- MODALE DEMANDE DE MODIFICATION ----------
+    const modal = document.getElementById('changeRequestModal');
+    document.getElementById('requestChangeBtn').addEventListener('click', () => modal.style.display = 'flex');
+    window.closeChangeRequestModal = () => modal.style.display = 'none';
+
+    document.getElementById('changeRequestForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const type = document.getElementById('changeType').value;
+        const message = document.getElementById('changeMessage').value;
+        if (!type || !message) return;
+        showToast(`Demande de modification (${type}) envoyée au superviseur.`, 'success');
+        closeChangeRequestModal();
+        this.reset();
+    });
+
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'times-circle'}"></i><span class="message">${msg}</span><span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 3500);
+    }
+
+    renderDevices();
+
+    // Navigation fluide (identique)
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) { window.location.href = url; }
+        }
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http')|| href.startsWith('//')|| href.startsWith('#')) return;
+            if (e.ctrlKey||e.metaKey) return;
+            if (link.closest('.btn-primary')||link.closest('.btn-outline')) return;
+            if (href.includes('apprenant/')||href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({url:newUrl},'',newUrl);
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

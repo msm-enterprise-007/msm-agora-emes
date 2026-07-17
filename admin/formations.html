@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Admin - Formations</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        .btn-primary {
+            background: var(--primary); border: none; padding: 0.6rem 1.5rem; border-radius: 30px;
+            font-size: 0.9rem; font-weight: 500; color: white; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            box-shadow: 0 4px 8px rgba(30,58,138,0.1);
+        }
+        .btn-outline {
+            background: white; border: 1.5px solid var(--gray-200); padding: 0.6rem 1.5rem;
+            border-radius: 30px; font-size: 0.9rem; font-weight: 500; color: var(--gray-800); cursor: pointer;
+        }
+
+        /* Accordéons */
+        .formation-accordion {
+            border: 1px solid var(--gray-200); border-radius: 16px; margin-bottom: 1rem;
+        }
+        .formation-header {
+            padding: 1.25rem 1.5rem; background: white; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between;
+            border-radius: 16px 16px 0 0;
+        }
+        .formation-header.collapsed { border-radius: 16px; }
+        .formation-body {
+            padding: 1.5rem; border-top: 1px solid var(--gray-200);
+            display: block;
+        }
+
+        /* Matières en cartes */
+        .matieres-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .matiere-card {
+            background: white; border-radius: 16px; padding: 1.25rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s;
+        }
+        .matiere-card:hover { box-shadow: var(--shadow-md); }
+        .matiere-icon {
+            width: 32px; height: 32px; border-radius: 10px; display: flex;
+            align-items: center; justify-content: center; margin-right: 0.75rem;
+        }
+        .matiere-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+        }
+        .matiere-coef {
+            font-weight: 600;
+            color: var(--primary);
+            white-space: nowrap;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+        }
+        .matiere-desc { font-size: 0.85rem; color: var(--gray-600); margin: 0.75rem 0; }
+
+        /* Table apprenants */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 0.8rem 0.5rem; color: var(--gray-600); font-weight: 500; border-bottom: 1px solid var(--gray-200); }
+        td { padding: 0.9rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
+        .inactive-row { background: #f9f9fc; color: var(--gray-600); }
+
+        .btn-icon-sm {
+            background: transparent; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 10px; display: inline-flex;
+            align-items: center; justify-content: center; color: var(--gray-600);
+            cursor: pointer; transition: all 0.15s; margin-right: 4px;
+        }
+        .btn-icon-sm:hover { background: var(--primary); border-color: var(--primary); color: white; }
+        .btn-icon-sm.delete:hover { background: var(--danger); border-color: var(--danger); }
+        .btn-icon-sm.reactivate:hover { background: var(--success); border-color: var(--success); }
+
+        /* Modales */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .modal-card {
+            background: white; border-radius: 24px; width: 650px; max-width: 95%;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        .modal-header {
+            padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-header h3 { font-size: 1.25rem; font-weight: 600; }
+        .modal-close { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--gray-600); }
+        .modal-body { padding: 1.75rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-row { display: flex; gap: 1rem; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.4rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--gray-200);
+            border-radius: 14px; font-size: 0.9rem; font-family: 'Inter', sans-serif;
+        }
+        .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; border-radius: 14px; padding: 1rem 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 12px; border-left: 5px solid; animation: slideIn 0.3s ease-out; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        @keyframes slideIn { 0% { transform: translateX(100%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600);
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="utilisateurs.html" class="nav-item"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+        <a href="gestion-taches.html" class="nav-item"><i class="fas fa-tasks"></i><span>Gestion des tâches</span></a>
+        <a href="#" class="nav-item active"><i class="fas fa-graduation-cap"></i><span>Formations</span></a>
+        <a href="notes-formations.html" class="nav-item"><i class="fas fa-pen"></i><span>Notes & Évaluations</span></a>
+        <a href="configuration.html" class="nav-item"><i class="fas fa-cog"></i><span>Configuration</span></a>
+        <a href="journal-audit.html" class="nav-item"><i class="fas fa-history"></i><span>Journal d'audit</span></a>
+        <a href="rapports-presence.html" class="nav-item"><i class="fas fa-file-export"></i><span>Rapports</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">DE</div>
+            <div class="user-details">
+                <div class="user-name">Dr. Emery</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<!-- ========== CONTENU PRINCIPAL ========== -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Formations</h1>
+            <p>Gérez les formations, les matières et les apprenants</p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <button class="btn-primary" id="newFormationBtn"><i class="fas fa-plus"></i> Nouvelle formation</button>
+            <div class="network-indicator">
+                <i class="fas fa-globe"></i><span>Accès distant (Admin)</span>
+                <i class="fas fa-shield-alt" style="color: var(--primary);"></i>
+            </div>
+        </div>
+    </div>
+
+    <div id="formationsContainer"></div>
+
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../apprenant/dashboard.html"><i class="fas fa-user"></i> Apprenant</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+        </div>
+    </div>
+</main>
+
+<!-- Modale Formation -->
+<div class="modal-overlay" id="formationModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="modalTitle"><i class="fas fa-plus-circle"></i> Nouvelle formation</h3>
+            <button class="modal-close" onclick="closeFormationModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="formationForm" onsubmit="return false;">
+                <input type="hidden" id="formationId">
+                <div class="form-row">
+                    <div class="form-group"><label>Nom de la formation</label><input type="text" id="formationName" required></div>
+                    <div class="form-group">
+                        <label>Superviseur</label>
+                        <select id="formationSuperviseur" required>
+                            <option value="Emmanuel Kossi">Emmanuel Kossi</option>
+                            <option value="Agnès Sossou">Agnès Sossou</option>
+                            <option value="Dr. Emery">Dr. Emery</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Matières</label>
+                    <div id="matieresContainer"></div>
+                    <button type="button" class="btn-outline" style="margin-top:0.5rem;" onclick="addMatiereRow()"><i class="fas fa-plus"></i> Ajouter une matière</button>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" onclick="closeFormationModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Matière -->
+<div class="modal-overlay" id="matiereModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="matiereModalTitle">Modifier la matière</h3>
+            <button class="modal-close" onclick="closeMatiereModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="matiereForm" onsubmit="return false;">
+                <input type="hidden" id="matiereFormationId">
+                <input type="hidden" id="matiereIndex">
+                <div class="form-group"><label>Nom de la matière</label><input type="text" id="matiereNom" required></div>
+                <div class="form-group"><label>Coefficient</label><input type="number" min="1" max="10" id="matiereCoef" required></div>
+                <div class="form-group"><label>Description / Utilité</label><textarea id="matiereDesc" rows="3"></textarea></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" onclick="closeMatiereModal()">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DONNÉES SIMULÉES ----------
+    let formations = [
+        {
+            id: 1,
+            nom: 'Développement Web Full Stack',
+            superviseur: 'Emmanuel Kossi',
+            matieres: [
+                { nom: 'HTML / CSS', coef: 2, description: 'Structuration et mise en forme des pages web.' },
+                { nom: 'JavaScript', coef: 3, description: 'Programmation côté client, interactivité.' },
+                { nom: 'PHP / MySQL', coef: 3, description: 'Backend et bases de données.' },
+                { nom: 'React.js', coef: 2, description: 'Bibliothèque frontend moderne.' }
+            ],
+            apprenants: [
+                { nom: 'Marie Koné', email: 'marie.k@email.com', dateInscription: '5 Avr 2026', actif: true },
+                { nom: 'Marc Lawson', email: 'marc.l@email.com', dateInscription: '6 Avr 2026', actif: true },
+                { nom: 'Julie A.', email: 'julie.a@email.com', dateInscription: '7 Avr 2026', actif: true },
+                { nom: 'Thomas Z.', email: 'thomas.z@email.com', dateInscription: '8 Avr 2026', actif: true }
+            ]
+        },
+        {
+            id: 2,
+            nom: 'Administration Réseaux & Sécurité',
+            superviseur: 'Emmanuel Kossi',
+            matieres: [
+                { nom: 'Réseaux TCP/IP', coef: 3, description: 'Fondamentaux des réseaux.' },
+                { nom: 'Sécurité informatique', coef: 3, description: 'Politiques de sécurité, pare-feux.' },
+                { nom: 'Windows Server', coef: 2, description: 'Administration Active Directory.' }
+            ],
+            apprenants: [
+                { nom: 'Sophie Akakpo', email: 'sophie.a@email.com', dateInscription: '10 Mar 2026', actif: true },
+                { nom: 'Paul Akakpo', email: 'paul.a@email.com', dateInscription: '11 Mar 2026', actif: true },
+                { nom: 'Eric M.', email: 'eric.m@email.com', dateInscription: '12 Mar 2026', actif: false }
+            ]
+        }
+    ];
+
+    // État d'ouverture des formations
+    let openState = {};
+
+    function renderFormations() {
+        const container = document.getElementById('formationsContainer');
+        container.innerHTML = formations.map(f => {
+            const isOpen = openState[f.id] !== undefined ? openState[f.id] : false;
+            return `
+                <div class="formation-accordion" data-formation-id="${f.id}">
+                    <div class="formation-header ${isOpen ? '' : 'collapsed'}" onclick="toggleFormation(this, ${f.id})">
+                        <div>
+                            <strong style="font-size:1.1rem;">${f.nom}</strong>
+                            <span style="margin-left:1rem; color:var(--gray-600);"><i class="fas fa-user-tie"></i> ${f.superviseur}</span>
+                        </div>
+                        <div style="display:flex; gap:0.5rem;">
+                            <button class="btn-icon-sm" onclick="event.stopPropagation(); editFormation(${f.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon-sm delete" onclick="event.stopPropagation(); deleteFormation(${f.id})"><i class="fas fa-trash-alt"></i></button>
+                            <a href="notes-formations.html?formation=${f.id}" class="btn-icon-sm" style="text-decoration:none;" onclick="event.stopPropagation();"><i class="fas fa-pen"></i></a>
+                            <i class="fas fa-chevron-down" style="margin-left:1rem;"></i>
+                        </div>
+                    </div>
+                    <div class="formation-body" style="display: ${isOpen ? 'block' : 'none'};">
+                        <!-- Matières -->
+                        <h4 style="margin-bottom:1rem;"><i class="fas fa-book-open"></i> Matières</h4>
+                        <div class="matieres-grid">
+                            ${f.matieres.map((m, idx) => `
+                                <div class="matiere-card">
+                                    <div style="display:flex; align-items:center; margin-bottom:0.75rem;">
+                                        <div class="matiere-icon" style="background: ${getMatiereColor(idx)};">
+                                            <i class="fas fa-book" style="color: white;"></i>
+                                        </div>
+                                        <div class="matiere-title-row">
+                                            <span style="font-weight:600;">${m.nom}</span>
+                                            <span class="matiere-coef">Coef. ${m.coef}</span>
+                                        </div>
+                                    </div>
+                                    <div class="matiere-desc">${m.description || 'Aucune description'}</div>
+                                    <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+                                        <button class="btn-icon-sm" onclick="editMatiere(${f.id}, ${idx})"><i class="fas fa-edit"></i></button>
+                                        <button class="btn-icon-sm delete" onclick="deleteMatiere(${f.id}, ${idx})"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                            <button class="btn-outline" style="height:fit-content; align-self:center;" onclick="addMatierePrompt(${f.id})"><i class="fas fa-plus"></i> Ajouter matière</button>
+                        </div>
+
+                        <!-- Apprenants -->
+                        <h4 style="margin:1.5rem 0 1rem;"><i class="fas fa-users"></i> Apprenants</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>Nom</th><th>Email</th><th>Date d'inscription</th><th>Statut</th><th>Actions</th></tr></thead>
+                                <tbody>
+                                    ${f.apprenants.map((a, idx) => `
+                                        <tr class="${a.actif ? '' : 'inactive-row'}">
+                                            <td>${a.nom}</td>
+                                            <td>${a.email}</td>
+                                            <td>${a.dateInscription}</td>
+                                            <td>${a.actif ? '<span style="color:var(--success);"><i class="fas fa-circle"></i> Actif</span>' : '<span style="color:var(--gray-600);"><i class="fas fa-circle"></i> Inactif</span>'}</td>
+                                            <td>
+                                                ${a.actif 
+                                                    ? `<button class="btn-icon-sm delete" onclick="toggleApprenantStatus(${f.id}, ${idx})" title="Désactiver"><i class="fas fa-user-slash"></i></button>`
+                                                    : `<button class="btn-icon-sm reactivate" onclick="toggleApprenantStatus(${f.id}, ${idx})" title="Réactiver"><i class="fas fa-user-check"></i></button>`
+                                                }
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        <button class="btn-outline" style="margin-top:1rem;" onclick="addApprenantPrompt(${f.id})"><i class="fas fa-plus"></i> Ajouter un apprenant</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function getMatiereColor(idx) {
+        const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+        return colors[idx % colors.length];
+    }
+
+    window.toggleFormation = function(header, formationId) {
+        const body = header.nextElementSibling;
+        const icon = header.querySelector('.fa-chevron-down');
+        const isOpen = body.style.display !== 'none';
+        if (isOpen) {
+            body.style.display = 'none';
+            icon.style.transform = 'rotate(0deg)';
+            header.classList.add('collapsed');
+            openState[formationId] = false;
+        } else {
+            body.style.display = 'block';
+            icon.style.transform = 'rotate(180deg)';
+            header.classList.remove('collapsed');
+            openState[formationId] = true;
+        }
+    };
+
+    window.toggleApprenantStatus = function(formationId, idx) {
+        const formation = formations.find(f => f.id === formationId);
+        const apprenant = formation.apprenants[idx];
+        apprenant.actif = !apprenant.actif;
+        renderFormations();
+        showToast(`${apprenant.nom} ${apprenant.actif ? 'réactivé(e)' : 'désactivé(e)'}`, 'success');
+    };
+
+    window.addApprenantPrompt = function(formationId) {
+        const nom = prompt('Nom complet :');
+        const email = prompt('Email :');
+        if (nom && email) {
+            const formation = formations.find(f => f.id === formationId);
+            formation.apprenants.push({
+                nom, email, actif: true,
+                dateInscription: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+            });
+            renderFormations();
+            showToast(`${nom} ajouté(e)`, 'success');
+        }
+    };
+
+    window.editMatiere = function(formationId, idx) {
+        const formation = formations.find(f => f.id === formationId);
+        const matiere = formation.matieres[idx];
+        document.getElementById('matiereFormationId').value = formationId;
+        document.getElementById('matiereIndex').value = idx;
+        document.getElementById('matiereNom').value = matiere.nom;
+        document.getElementById('matiereCoef').value = matiere.coef;
+        document.getElementById('matiereDesc').value = matiere.description || '';
+        document.getElementById('matiereModal').style.display = 'flex';
+    };
+
+    window.deleteMatiere = function(formationId, idx) {
+        const formation = formations.find(f => f.id === formationId);
+        formation.matieres.splice(idx, 1);
+        renderFormations();
+        showToast('Matière supprimée', 'success');
+    };
+
+    window.addMatierePrompt = function(formationId) {
+        const formation = formations.find(f => f.id === formationId);
+        formation.matieres.push({ nom: 'Nouvelle matière', coef: 1, description: '' });
+        renderFormations();
+        showToast('Matière ajoutée', 'success');
+    };
+
+    document.getElementById('matiereForm').addEventListener('submit', function() {
+        const formationId = parseInt(document.getElementById('matiereFormationId').value);
+        const idx = document.getElementById('matiereIndex').value;
+        const formation = formations.find(f => f.id === formationId);
+        const matiere = formation.matieres[idx];
+        matiere.nom = document.getElementById('matiereNom').value;
+        matiere.coef = parseInt(document.getElementById('matiereCoef').value);
+        matiere.description = document.getElementById('matiereDesc').value;
+        renderFormations();
+        closeMatiereModal();
+        showToast('Matière modifiée', 'success');
+    });
+
+    window.closeMatiereModal = () => document.getElementById('matiereModal').style.display = 'none';
+
+    // Modale Formation
+    let matieresTemp = [];
+    function renderMatieres(matieres) {
+        matieresTemp = matieres ? JSON.parse(JSON.stringify(matieres)) : [];
+        const container = document.getElementById('matieresContainer');
+        if (matieresTemp.length === 0) {
+            container.innerHTML = '<p style="color:var(--gray-600);">Aucune matière.</p>';
+            return;
+        }
+        container.innerHTML = matieresTemp.map((m, idx) => `
+            <div class="matiere-row" style="display:flex; gap:0.5rem; margin-bottom:0.5rem;">
+                <input type="text" value="${m.nom}" placeholder="Nom matière" data-idx="${idx}" class="matiere-nom" style="flex:1;">
+                <input type="number" min="1" max="10" value="${m.coef}" class="coef-input" data-idx="${idx}" placeholder="Coef" style="width:100px;">
+                <button type="button" class="btn-icon-sm delete" onclick="removeMatiereRow(${idx})"><i class="fas fa-trash-alt"></i></button>
+            </div>
+        `).join('');
+        document.querySelectorAll('.matiere-nom').forEach(inp => inp.addEventListener('input', updateMatieresTemp));
+        document.querySelectorAll('.coef-input').forEach(inp => inp.addEventListener('input', updateMatieresTemp));
+    }
+
+    window.addMatiereRow = () => { matieresTemp.push({ nom: '', coef: 1 }); renderMatieres(matieresTemp); };
+    window.removeMatiereRow = (idx) => { matieresTemp.splice(idx, 1); renderMatieres(matieresTemp); };
+    function updateMatieresTemp() {
+        const noms = document.querySelectorAll('.matiere-nom');
+        const coefs = document.querySelectorAll('.coef-input');
+        for (let i = 0; i < matieresTemp.length; i++) {
+            matieresTemp[i].nom = noms[i]?.value || '';
+            matieresTemp[i].coef = parseInt(coefs[i]?.value) || 1;
+        }
+    }
+
+    window.editFormation = function(id) {
+        const formation = formations.find(f => f.id === id);
+        if (!formation) return;
+        document.getElementById('formationId').value = formation.id;
+        document.getElementById('formationName').value = formation.nom;
+        document.getElementById('formationSuperviseur').value = formation.superviseur;
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit"></i> Modifier la formation';
+        renderMatieres(formation.matieres);
+        document.getElementById('formationModal').style.display = 'flex';
+    };
+
+    window.deleteFormation = function(id) {
+        if (!confirm('Supprimer cette formation ?')) return;
+        formations = formations.filter(f => f.id !== id);
+        delete openState[id];
+        renderFormations();
+        showToast('Formation supprimée', 'error');
+    };
+
+    document.getElementById('formationForm').addEventListener('submit', function() {
+        const id = document.getElementById('formationId').value;
+        const nom = document.getElementById('formationName').value.trim();
+        const superviseur = document.getElementById('formationSuperviseur').value;
+        if (!nom) { alert('Nom requis'); return; }
+        updateMatieresTemp();
+        const matieres = matieresTemp.filter(m => m.nom.trim() !== '');
+        if (id) {
+            const index = formations.findIndex(f => f.id === parseInt(id));
+            if (index !== -1) {
+                formations[index] = { ...formations[index], nom, superviseur, matieres };
+                showToast('Formation modifiée', 'success');
+            }
+        } else {
+            const newId = Math.max(...formations.map(f => f.id), 0) + 1;
+            formations.push({ id: newId, nom, superviseur, matieres, apprenants: [] });
+            showToast('Formation créée', 'success');
+        }
+        renderFormations();
+        closeFormationModal();
+    });
+
+    window.closeFormationModal = function() {
+        document.getElementById('formationModal').style.display = 'none';
+        document.getElementById('formationForm').reset();
+        document.getElementById('formationId').value = '';
+        matieresTemp = [];
+    };
+
+    document.getElementById('newFormationBtn').addEventListener('click', () => {
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Nouvelle formation';
+        renderMatieres([]);
+        document.getElementById('formationModal').style.display = 'flex';
+    });
+
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'times-circle'}"></i><span class="message">${msg}</span><span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 3500);
+    }
+
+    openState = { 1: true };
+    renderFormations();
+
+    // Navigation fluide
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) { window.location.href = url; }
+        }
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http')|| href.startsWith('//')|| href.startsWith('#')) return;
+            if (e.ctrlKey||e.metaKey) return;
+            if (link.closest('.btn-primary')||link.closest('.btn-outline')||link.closest('.btn-icon-sm')) return;
+            if (href.includes('admin/')||href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({url:newUrl},'',newUrl);
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

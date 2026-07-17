@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>AGOR@-EMES | Pointage de secours</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 24px;
+            --radius-input: 16px;
+            --shadow: 0 10px 30px -8px rgba(0,0,0,0.08), 0 4px 12px -4px rgba(0,0,0,0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            color: var(--gray-800);
+            animation: pageFadeIn 0.3s ease-out;
+        }
+
+        @keyframes pageFadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* Classe pour masquer la page avant navigation (utilisée par le script) */
+        body.page-exit {
+            animation: pageFadeOut 0.2s ease-in forwards;
+        }
+
+        @keyframes pageFadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow);
+            padding: 32px 24px;
+            border: 1px solid var(--gray-200);
+        }
+
+        /* Logo */
+        .logo-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .logo-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 32px;
+            box-shadow: 0 8px 16px -6px rgba(30, 58, 138, 0.25);
+            margin-bottom: 16px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0b1e3a;
+        }
+
+        .logo-sub {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-top: 4px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .subhead {
+            color: var(--gray-600);
+            font-size: 15px;
+            text-align: center;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        /* Formulaire */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--gray-800);
+        }
+
+        .input-icon-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            background: white;
+            border: 1.5px solid var(--gray-200);
+            border-radius: var(--radius-input);
+            font-size: 16px; /* Évite le zoom automatique sur mobile */
+            font-family: 'Inter', sans-serif;
+            color: var(--gray-800);
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+            font-size: 15px;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-size: 17px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px -6px rgba(30, 58, 138, 0.3);
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 12px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            background: #cbd5e1;
+            box-shadow: none;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* Messages */
+        .message-box {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message-box.success {
+            background: #e6f7e6;
+            border-left: 4px solid var(--success);
+            color: #0f6e3f;
+            display: block;
+        }
+
+        .message-box.error {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger);
+            color: #b91c1c;
+            display: block;
+        }
+
+        .message-box i {
+            margin-right: 8px;
+        }
+
+        /* Lien retour */
+        .back-link {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+
+        .back-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Info réseau local */
+        .network-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            color: var(--success);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Responsive ajustements */
+        @media (max-width: 400px) {
+            .card {
+                padding: 24px 18px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <!-- Logo -->
+        <div class="logo-area">
+            <div class="logo-icon">A</div>
+            <div class="logo-text">AGOR@-EMES</div>
+            <div class="logo-sub">Pointage de secours</div>
+        </div>
+
+        <h1>Connexion secours</h1>
+        <div class="subhead">Utilisez cette page si votre téléphone habituel n'est pas disponible.</div>
+
+        <!-- Indicateur réseau local -->
+        <div class="network-badge">
+            <i class="fas fa-wifi"></i>
+            <span>Réseau EMES local requis</span>
+        </div>
+
+        <!-- Formulaire -->
+        <form id="secoursForm" onsubmit="return false;">
+            <div class="form-group">
+                <label for="email">Email professionnel</label>
+                <div class="input-icon-wrapper">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="email" placeholder="prenom.nom@emes.bj" value="stagiaire@emes.bj" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <div class="input-icon-wrapper">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="macAddress">Adresse MAC de votre téléphone enregistré</label>
+                <div class="input-icon-wrapper">
+                    <i class="fas fa-microchip input-icon"></i>
+                    <input type="text" id="macAddress" placeholder="AA:BB:CC:DD:EE:FF" pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$" required>
+                </div>
+                <div class="input-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Format : AA:BB:CC:DD:EE:FF (téléphone principal)</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                <i class="fas fa-qrcode"></i>
+                <span>Enregistrer mon pointage</span>
+            </button>
+
+            <!-- Zone de message -->
+            <div id="messageBox" class="message-box"></div>
+        </form>
+
+        <div class="back-link">
+            <a href="login.html"><i class="fas fa-arrow-left"></i> Retour à la connexion</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const form = document.getElementById('secoursForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageBox = document.getElementById('messageBox');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const macInput = document.getElementById('macAddress');
+
+        // Format MAC valide
+        const macRegex = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
+
+        // Afficher un message
+        function showMessage(type, text) {
+            messageBox.className = 'message-box ' + type;
+            messageBox.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${text}`;
+        }
+
+        function hideMessage() {
+            messageBox.className = 'message-box';
+            messageBox.innerHTML = '';
+        }
+
+        // Simulation de l'enregistrement du pointage
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            hideMessage();
+
+            // Validation
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            const mac = macInput.value.trim().toUpperCase();
+
+            if (!email || !password || !mac) {
+                showMessage('error', 'Tous les champs sont obligatoires.');
+                return;
+            }
+
+            if (!macRegex.test(mac)) {
+                showMessage('error', 'Format d\'adresse MAC invalide. Exemple : AA:BB:CC:DD:EE:FF');
+                return;
+            }
+
+            // Désactiver le bouton pendant la "requête"
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vérification...';
+
+            // Simulation d'un délai réseau
+            setTimeout(() => {
+                // Dans une vraie application, on enverrait les données au serveur.
+                // Pour la démonstration, on simule un succès.
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                
+                showMessage('success', `✅ Pointage de secours enregistré à ${timeStr}. Vous pouvez fermer cette page.`);
+                
+                // Réactiver le bouton (mais on peut laisser affiché le succès)
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-qrcode"></i><span>Enregistrer mon pointage</span>';
+                
+                // Vider le mot de passe pour la sécurité
+                passwordInput.value = '';
+                // Ne pas vider l'email et la MAC pour faciliter une correction éventuelle
+            }, 1200);
+        });
+
+        // Facultatif : empêcher la soumission si déjà en cours
+        // (géré par le disabled)
+    })();
+
+     (function() {
+        // Applique une transition de sortie sur tous les liens internes
+        const allLinks = document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([href^="mailto"]):not([href^="tel"])');
+        
+        allLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                // Ne pas intercepter les liens qui changent de domaine ou les téléchargements
+                if (href && !href.startsWith('http') && !href.startsWith('//')) {
+                    e.preventDefault();
+                    document.body.classList.add('page-exit');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 150); // Durée légèrement inférieure à l'animation
+                }
+            });
+        });
+    })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGOR@-EMES | Admin - Rapports de présence</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- jsPDF et AutoTable -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 20px;
+            --shadow-sm: 0 2px 8px -2px rgba(0,0,0,0.02), 0 4px 12px -4px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            color: var(--gray-800);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo-side { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; }
+        .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 22px; }
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0b1e3a; }
+
+        .nav-menu { flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+            border-radius: 14px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+        .nav-item i { width: 22px; font-size: 1.2rem; }
+        .nav-item:hover { background: var(--gray-100); color: var(--gray-800); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-footer { border-top: 1px solid var(--gray-200); padding-top: 1.5rem; margin-top: 1rem; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .avatar { width: 42px; height: 42px; background: var(--primary-light); border-radius: 42px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+        .user-details { font-size: 0.9rem; }
+        .user-name { font-weight: 600; color: var(--gray-800); }
+        .user-role { color: var(--gray-600); font-size: 0.8rem; }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 2.5rem;
+            width: calc(100% - 280px);
+        }
+
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+        }
+
+        .page-title h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+        .page-title p { color: var(--gray-600); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .network-indicator {
+            display: flex; align-items: center; gap: 0.5rem; background: white;
+            padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.9rem;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .network-indicator i { color: var(--success); }
+
+        .btn-primary {
+            background: var(--primary); border: none; padding: 0.6rem 1.5rem; border-radius: 30px;
+            font-size: 0.9rem; font-weight: 500; color: white; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            box-shadow: 0 4px 8px rgba(30,58,138,0.1);
+        }
+        .btn-outline {
+            background: white; border: 1.5px solid var(--gray-200); padding: 0.5rem 1.2rem;
+            border-radius: 30px; font-size: 0.9rem; font-weight: 500; color: var(--gray-800); cursor: pointer;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+
+        /* Filtres */
+        .filter-bar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+            background: white; padding: 1rem 1.5rem; border-radius: 16px;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);
+        }
+        .filter-group { display: flex; align-items: center; gap: 0.5rem; }
+        .filter-select, .filter-input {
+            padding: 0.5rem 1rem; border: 1px solid var(--gray-200); border-radius: 30px;
+            font-size: 0.85rem; background: white; font-family: 'Inter', sans-serif;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: white; border-radius: 16px; padding: 1.25rem; border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm); text-align: center;
+        }
+        .stat-value { font-size: 1.8rem; font-weight: 700; }
+        .stat-label { font-size: 0.85rem; color: var(--gray-600); margin-top: 0.25rem; }
+
+        /* Tableau */
+        .table-container {
+            background: white; border-radius: var(--radius-card); padding: 1.5rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 0.8rem 0.5rem; color: var(--gray-600); font-weight: 500; border-bottom: 1px solid var(--gray-200); }
+        td { padding: 0.9rem 0.5rem; border-bottom: 1px solid var(--gray-100); }
+
+        .badge-status {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.8rem;
+            border-radius: 40px; font-size: 0.75rem; font-weight: 500;
+        }
+        .status-ponctuel { background: #e6f7e6; color: #0f6e3f; }
+        .status-retard { background: #fef3c7; color: #b45309; }
+        .status-absjust { background: #e0f2fe; color: #0369a1; }
+        .status-absnon { background: #fee2e2; color: #b91c1c; }
+
+        .toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            background: white; border-radius: 14px; padding: 1rem 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 12px; border-left: 5px solid;
+            animation: slideIn 0.3s ease-out; min-width: 280px;
+        }
+        .toast.success { border-left-color: var(--success); }
+        @keyframes slideIn {
+            0% { transform: translateX(100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        .simulation-bar {
+            margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--gray-200);
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.85rem; color: var(--gray-600); flex-wrap: wrap; gap: 1rem;
+        }
+        .role-links { display: flex; gap: 1.8rem; }
+        .role-links a { color: var(--primary); text-decoration: none; font-weight: 500; }
+
+        @media (max-width: 1000px) {
+            .sidebar { width: 90px; padding: 1.5rem 0.5rem; }
+            .logo-text, .user-details, .nav-item span { display: none; }
+            .nav-item { justify-content: center; }
+            .main { margin-left: 90px; width: calc(100% - 90px); padding: 1.5rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo-side">
+        <div class="logo-icon">A</div>
+        <div class="logo-text">AGOR@-EMES</div>
+    </div>
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>Tableau de bord</span></a>
+        <a href="utilisateurs.html" class="nav-item"><i class="fas fa-users"></i><span>Utilisateurs</span></a>
+        <a href="gestion-taches.html" class="nav-item"><i class="fas fa-tasks"></i><span>Gestion des tâches</span></a>
+        <a href="formations.html" class="nav-item"><i class="fas fa-graduation-cap"></i><span>Formations</span></a>
+        <a href="notes-formations.html" class="nav-item"><i class="fas fa-pen"></i><span>Notes & Évaluations</span></a>
+        <a href="configuration.html" class="nav-item"><i class="fas fa-cog"></i><span>Configuration</span></a>
+        <a href="journal-audit.html" class="nav-item"><i class="fas fa-history"></i><span>Journal d'audit</span></a>
+        <a href="#" class="nav-item active"><i class="fas fa-file-export"></i><span>Rapports</span></a>
+    </div>
+    <div class="nav-footer">
+        <div class="user-info">
+            <div class="avatar">DE</div>
+            <div class="user-details">
+                <div class="user-name">Dr. Emery</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+        <a href="../login.html" class="nav-item" style="color: var(--gray-600);"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </div>
+</div>
+
+<!-- ========== CONTENU PRINCIPAL ========== -->
+<main id="app-main" class="main">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>Rapports de présence</h1>
+            <p>Export des feuilles de présence</p>
+        </div>
+        <div class="network-indicator">
+            <i class="fas fa-globe"></i><span>Accès distant (Admin)</span>
+            <i class="fas fa-shield-alt" style="color: var(--primary); margin-left: 8px;"></i>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>Du</label>
+            <input type="date" class="filter-input" id="dateDebut" value="2026-04-01">
+            <label>au</label>
+            <input type="date" class="filter-input" id="dateFin" value="2026-04-16">
+        </div>
+        <div class="filter-group">
+            <label>Utilisateur</label>
+            <select class="filter-select" id="userFilter">
+                <option value="all">Tous</option>
+                <option>Jean Dupont</option>
+                <option>Marie Koné</option>
+                <option>Paul Akakpo</option>
+                <option>Emmanuel Kossi</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Statut</label>
+            <select class="filter-select" id="statusFilter">
+                <option value="all">Tous</option>
+                <option>Ponctuel</option>
+                <option>Retard</option>
+                <option>Absence justifiée</option>
+                <option>Absence non justifiée</option>
+            </select>
+        </div>
+        <div style="margin-left:auto; display:flex; gap:0.5rem;">
+            <button class="btn-outline" id="applyFilterBtn"><i class="fas fa-filter"></i> Appliquer</button>
+            <button class="btn-primary" id="exportCsvBtn"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn-primary" id="exportPdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-grid" id="statsContainer"></div>
+
+    <!-- Tableau -->
+    <div class="table-container">
+        <table id="presenceTable">
+            <thead>
+                <tr><th>Date</th><th>Nom</th><th>Rôle</th><th>Arrivée</th><th>Départ</th><th>Durée</th><th>Statut</th><th>Motif</th></tr>
+            </thead>
+            <tbody id="presenceBody"></tbody>
+        </table>
+    </div>
+
+    <div class="simulation-bar">
+        <span><i class="fas fa-flask"></i> Simulation des rôles</span>
+        <div class="role-links">
+            <a href="../stagiaire/dashboard.html"><i class="fas fa-user-graduate"></i> Stagiaire</a>
+            <a href="../apprenant/dashboard.html"><i class="fas fa-user"></i> Apprenant</a>
+            <a href="../superviseur/dashboard.html"><i class="fas fa-user-tie"></i> Superviseur</a>
+        </div>
+    </div>
+</main>
+
+<script>
+    // ---------- DONNÉES SIMULÉES ----------
+    const presences = [
+        { date: '2026-04-01', nom: 'Jean Dupont', role: 'Stagiaire', arrivee: '08:30', depart: '17:05', statut: 'Ponctuel', motif: '' },
+        { date: '2026-04-02', nom: 'Jean Dupont', role: 'Stagiaire', arrivee: '08:45', depart: '16:50', statut: 'Retard', motif: 'Embouteillage' },
+        { date: '2026-04-03', nom: 'Jean Dupont', role: 'Stagiaire', arrivee: '—', depart: '—', statut: 'Absence justifiée', motif: 'Rdv médical' },
+        { date: '2026-04-01', nom: 'Marie Koné', role: 'Apprenante', arrivee: '08:40', depart: '17:00', statut: 'Retard', motif: '' },
+        { date: '2026-04-02', nom: 'Marie Koné', role: 'Apprenante', arrivee: '08:25', depart: '16:55', statut: 'Ponctuel', motif: '' },
+        { date: '2026-04-03', nom: 'Marie Koné', role: 'Apprenante', arrivee: '08:30', depart: '17:10', statut: 'Ponctuel', motif: '' },
+        { date: '2026-04-01', nom: 'Paul Akakpo', role: 'Stagiaire', arrivee: '08:28', depart: '17:05', statut: 'Ponctuel', motif: '' },
+        { date: '2026-04-02', nom: 'Paul Akakpo', role: 'Stagiaire', arrivee: '—', depart: '—', statut: 'Absence non justifiée', motif: '' },
+        { date: '2026-04-03', nom: 'Emmanuel Kossi', role: 'Superviseur', arrivee: '08:30', depart: '17:00', statut: 'Ponctuel', motif: '' },
+    ];
+
+    const tbody = document.getElementById('presenceBody');
+    const dateDebut = document.getElementById('dateDebut');
+    const dateFin = document.getElementById('dateFin');
+    const userFilter = document.getElementById('userFilter');
+    const statusFilter = document.getElementById('statusFilter');
+
+    function calculerDuree(arrivee, depart) {
+        if (arrivee === '—' || depart === '—') return '—';
+        const [h1, m1] = arrivee.split(':').map(Number);
+        const [h2, m2] = depart.split(':').map(Number);
+        const minutes = (h2 * 60 + m2) - (h1 * 60 + m1);
+        const h = Math.floor(minutes / 60);
+        const m = minutes % 60;
+        return `${h}h${m.toString().padStart(2, '0')}`;
+    }
+
+    function filterData() {
+        const debut = dateDebut.value;
+        const fin = dateFin.value;
+        const user = userFilter.value;
+        const status = statusFilter.value;
+
+        return presences.filter(p => {
+            if (debut && p.date < debut) return false;
+            if (fin && p.date > fin) return false;
+            if (user !== 'all' && p.nom !== user) return false;
+            if (status !== 'all' && p.statut !== status) return false;
+            return true;
+        });
+    }
+
+    function renderStats(filtered) {
+        const total = filtered.length;
+        const retards = filtered.filter(p => p.statut === 'Retard').length;
+        const absJust = filtered.filter(p => p.statut === 'Absence justifiée').length;
+        const absNon = filtered.filter(p => p.statut === 'Absence non justifiée').length;
+        let heuresTotales = 0;
+        filtered.forEach(p => {
+            if (p.arrivee !== '—' && p.depart !== '—') {
+                const [h1, m1] = p.arrivee.split(':').map(Number);
+                const [h2, m2] = p.depart.split(':').map(Number);
+                heuresTotales += (h2 * 60 + m2) - (h1 * 60 + m1);
+            }
+        });
+        const heures = Math.floor(heuresTotales / 60);
+        const minutes = heuresTotales % 60;
+
+        document.getElementById('statsContainer').innerHTML = `
+            <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Pointages</div></div>
+            <div class="stat-card"><div class="stat-value">${heures}h${minutes.toString().padStart(2,'0')}</div><div class="stat-label">Heures travaillées</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:var(--warning);">${retards}</div><div class="stat-label">Retards</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:var(--info);">${absJust}</div><div class="stat-label">Abs. justifiées</div></div>
+            <div class="stat-card"><div class="stat-value" style="color:var(--danger);">${absNon}</div><div class="stat-label">Abs. non justifiées</div></div>
+        `;
+    }
+
+    function renderTable() {
+        const filtered = filterData();
+        renderStats(filtered);
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:2rem;">Aucune donnée</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = filtered.map(p => {
+            let statusClass = '';
+            if (p.statut === 'Ponctuel') statusClass = 'status-ponctuel';
+            else if (p.statut === 'Retard') statusClass = 'status-retard';
+            else if (p.statut === 'Absence justifiée') statusClass = 'status-absjust';
+            else if (p.statut === 'Absence non justifiée') statusClass = 'status-absnon';
+            const duree = calculerDuree(p.arrivee, p.depart);
+            return `<tr>
+                <td>${p.date}</td><td>${p.nom}</td><td>${p.role}</td><td>${p.arrivee}</td><td>${p.depart}</td><td>${duree}</td>
+                <td><span class="badge-status ${statusClass}"><i class="fas fa-${p.statut === 'Ponctuel' ? 'check-circle' : (p.statut === 'Retard' ? 'clock' : 'calendar-times')}"></i> ${p.statut}</span></td>
+                <td>${p.motif || '—'}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    document.getElementById('applyFilterBtn').addEventListener('click', renderTable);
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const filtered = filterData();
+        let csv = "Date,Nom,Rôle,Arrivée,Départ,Durée,Statut,Motif\n";
+        csv += filtered.map(p => {
+            const duree = calculerDuree(p.arrivee, p.depart);
+            return `"${p.date}","${p.nom}","${p.role}","${p.arrivee}","${p.depart}","${duree}","${p.statut}","${p.motif || ''}"`;
+        }).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `presence_${dateDebut.value}_${dateFin.value}.csv`;
+        link.click();
+        showToast('Export CSV téléchargé', 'success');
+    });
+
+    // Export PDF
+    document.getElementById('exportPdfBtn').addEventListener('click', () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const filtered = filterData();
+        
+        doc.setFontSize(18);
+        doc.setTextColor(30, 58, 138);
+        doc.text('EMES SARL - Rapport de présence', 105, 20, { align: 'center' });
+        doc.setFontSize(11);
+        doc.setTextColor(100);
+        doc.text(`Période : ${dateDebut.value} au ${dateFin.value}`, 105, 30, { align: 'center' });
+        
+        const body = filtered.map(p => {
+            const duree = calculerDuree(p.arrivee, p.depart);
+            return [p.date, p.nom, p.role, p.arrivee, p.depart, duree, p.statut, p.motif || ''];
+        });
+        
+        doc.autoTable({
+            startY: 40,
+            head: [['Date', 'Nom', 'Rôle', 'Arrivée', 'Départ', 'Durée', 'Statut', 'Motif']],
+            body: body,
+            theme: 'grid',
+            headStyles: { fillColor: [30, 58, 138] }
+        });
+        
+        doc.save(`rapport_presence_${dateDebut.value}_${dateFin.value}.pdf`);
+        showToast('Export PDF téléchargé', 'success');
+    });
+
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'times-circle'}"></i><span class="message">${msg}</span><span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 3500);
+    }
+
+    // Initialisation
+    renderTable();
+
+    // Navigation fluide (identique)
+    (function() {
+        if (window.top !== window) return;
+        const mainContent = document.getElementById('app-main');
+        if (!mainContent) return;
+        async function loadPageContent(url) {
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newMain = doc.getElementById('app-main');
+                if (newMain) {
+                    mainContent.innerHTML = newMain.innerHTML;
+                    const scripts = mainContent.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.replaceWith(newScript);
+                    });
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => mainContent.style.opacity = '1', 10);
+                }
+                document.title = doc.title;
+            } catch (err) { window.location.href = url; }
+        }
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('http')|| href.startsWith('//')|| href.startsWith('#')) return;
+            if (e.ctrlKey||e.metaKey) return;
+            if (link.closest('.btn-primary')||link.closest('.btn-outline')) return;
+            if (href.includes('admin/')||href.endsWith('.html')) {
+                e.preventDefault();
+                const newUrl = href;
+                loadPageContent(newUrl);
+                history.pushState({url:newUrl},'',newUrl);
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                link.classList.add('active');
+            }
+        });
+        window.addEventListener('popstate', function(e) {
+            const url = e.state?.url || location.href;
+            loadPageContent(url);
+            const activeLink = document.querySelector(`.nav-item[href="${url.split('/').pop()}"]`);
+            if (activeLink) {
+                document.querySelectorAll('.nav-item').forEach(item=>item.classList.remove('active'));
+                activeLink.classList.add('active');
+            }
+        });
+        const style = document.createElement('style');
+        style.textContent = `#app-main { transition: opacity 0.15s ease-out; opacity: 1; }`;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>

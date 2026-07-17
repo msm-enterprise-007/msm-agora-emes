@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>AGOR@-EMES | Apprenant - Autoriser un PC</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --radius-card: 24px;
+            --shadow: 0 10px 30px -8px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            color: var(--gray-800);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow);
+            padding: 32px 24px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .back-btn {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .subhead {
+            color: var(--gray-600);
+            font-size: 15px;
+            margin-bottom: 28px;
+            line-height: 1.4;
+        }
+
+        .scanner-area {
+            background: var(--gray-100);
+            border-radius: 24px;
+            padding: 32px 16px;
+            text-align: center;
+            border: 2px dashed var(--gray-300);
+            margin-bottom: 24px;
+        }
+
+        .scanner-icon {
+            font-size: 64px;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .or-separator {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 24px 0;
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+        .or-separator::before,
+        .or-separator::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--gray-200);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--gray-800);
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 16px;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px -6px rgba(30,58,138,0.3);
+        }
+        .btn:active { transform: scale(0.98); }
+
+        .info-note {
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--gray-600);
+            text-align: center;
+        }
+
+        .toast-container {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            background: white; border-radius: 14px; padding: 1rem 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 12px; border-left: 5px solid;
+        }
+        .toast.success { border-left-color: var(--success); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1>Autoriser un PC</h1>
+        </div>
+        <p class="subhead">Scannez le QR code affiché sur votre PC pour autoriser temporairement son accès.</p>
+
+        <!-- Zone de scan simulée -->
+        <div class="scanner-area">
+            <div class="scanner-icon">
+                <i class="fas fa-qrcode"></i>
+            </div>
+            <button class="btn" id="simulateScanBtn" style="width: auto; padding: 14px 28px; margin: 0 auto;">
+                <i class="fas fa-camera"></i> Scanner un QR code
+            </button>
+        </div>
+
+        <div class="or-separator">OU</div>
+
+        <!-- Saisie manuelle du token -->
+        <div class="form-group">
+            <label for="token">Code affiché sous le QR</label>
+            <input type="text" id="token" placeholder="AGOR-XXXX-XXXX" maxlength="14">
+        </div>
+
+        <button class="btn" id="validateBtn">
+            <i class="fas fa-check-circle"></i> Autoriser ce PC
+        </button>
+        <p class="info-note">
+            <i class="fas fa-shield-alt"></i> L'autorisation expirera automatiquement après 8 heures.
+        </p>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    const simulateBtn = document.getElementById('simulateScanBtn');
+    const validateBtn = document.getElementById('validateBtn');
+    const tokenInput = document.getElementById('token');
+
+    function authorizePC(code) {
+        if (!code || code.length < 10) {
+            alert('Veuillez entrer un code valide.');
+            return;
+        }
+        showToast(`✅ Autorisation accordée pour le code ${code}. Le PC peut maintenant accéder à AGOR@-EMES.`, 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 1500);
+    }
+
+    simulateBtn.addEventListener('click', function() {
+        const simulatedToken = 'AGOR-7X9K-2MNP';
+        tokenInput.value = simulatedToken;
+        authorizePC(simulatedToken);
+    });
+
+    validateBtn.addEventListener('click', function() {
+        authorizePC(tokenInput.value.trim().toUpperCase());
+    });
+
+    function showToast(msg, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'times-circle'}"></i><span class="message">${msg}</span><span class="close-btn" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 4000);
+    }
+</script>
+</body>
+</html>
